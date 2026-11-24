@@ -571,6 +571,44 @@ LEGACY_TAXONOMY_MAPPINGS: Final[dict[str, LegacyTaxonomyMapping]] = {
             "record; the source only covers decisions and summons."
         ),
     },
+    "belehrung-termin-für-den-asylantrag": {
+        "status": "unresolved",
+        "source_keys": (),
+        "candidate_source_keys": (),
+        "note": (
+            "The instruction to appear at a BAMF branch office to file the "
+            "asylum application has no catalog record; the source only "
+            "covers decisions and the hearing summons."
+        ),
+    },
+    "asylantrag-für-ein-kind-unterlagen-fehlen": {
+        "status": "unresolved",
+        "source_keys": (),
+        "candidate_source_keys": (),
+        "note": (
+            "The notice that documents are missing for a child's asylum "
+            "application has no catalog record."
+        ),
+    },
+    "asylantrag-für-ein-kind-mitteilung": {
+        "status": "unresolved",
+        "source_keys": (),
+        "candidate_source_keys": (),
+        "note": (
+            "The notice that an asylum application for a child is deemed "
+            "filed has no catalog record."
+        ),
+    },
+    "asylantrag-für-ein-kind-aufforderung-zur-stellungnahme": {
+        "status": "unresolved",
+        "source_keys": (),
+        "candidate_source_keys": ("anhoerung_ladung",),
+        "note": (
+            "The written request for the child's reasons replaces a "
+            "personal hearing. The source has no record for it, so "
+            "anhoerung_ladung is an overlap candidate only."
+        ),
+    },
     "schriftliche-anhörung": {
         "status": "unresolved",
         "source_keys": (),
@@ -608,6 +646,16 @@ LEGACY_TAXONOMY_MAPPINGS: Final[dict[str, LegacyTaxonomyMapping]] = {
         "note": (
             "The transcript of the hearing has no catalog record. "
             "anhoerung_ladung covers the summons to the same hearing and is "
+            "an overlap candidate, not the same document."
+        ),
+    },
+    "niederschrift-über-die-anhörung-zur-zulässigkeit": {
+        "status": "unresolved",
+        "source_keys": (),
+        "candidate_source_keys": ("anhoerung_ladung",),
+        "note": (
+            "The transcript of the Zulässigkeit hearing has no catalog "
+            "record. anhoerung_ladung covers the summons to a hearing and is "
             "an overlap candidate, not the same document."
         ),
     },
@@ -932,6 +980,368 @@ LEGACY_TAXONOMY_MAPPINGS: Final[dict[str, LegacyTaxonomyMapping]] = {
             "aufenthaltstitel_ablehnung is an overlap candidate because "
             "refusing interim relief leaves it enforceable."
         ),
+    },
+    "einstellungsbeschluss-verwaltungsgericht": {
+        "status": "unresolved",
+        "source_keys": (),
+        "candidate_source_keys": (),
+        "note": (
+            "Court decisions discontinuing proceedings have no catalog "
+            "record. asyl_einstellung concerns the BAMF procedure, not the "
+            "court case, and is not a candidate."
+        ),
+    },
+    "kostenfestsetzungsbeschluss-verwaltungsgericht": {
+        "status": "unresolved",
+        "source_keys": (),
+        "candidate_source_keys": (),
+        "note": "Court cost assessments have no catalog record.",
+    },
+    "mündliche-verhandlung-abgesagt": {
+        "status": "unresolved",
+        "source_keys": (),
+        "candidate_source_keys": (),
+        "note": (
+            "The source catalog records no court documents, including notices "
+            "that a hearing was cancelled."
+        ),
+    },
+    "übertragung-auf-den-einzelrichter": {
+        "status": "unresolved",
+        "source_keys": (),
+        "candidate_source_keys": (),
+        "note": (
+            "The transfer of the case to a single judge is a procedural court "
+            "decision and has no catalog record."
+        ),
+    },
+    "asylblg-leistungen-bewilligt": {
+        "status": "approximate",
+        "source_keys": ("asylblg_bescheid",),
+        "candidate_source_keys": (),
+        "note": (
+            "asylblg_bescheid covers every AsylbLG decision and does not "
+            "separate grants from changes, refusals or reductions."
+        ),
+    },
+    "asylblg-leistungen-geändert": {
+        "status": "approximate",
+        "source_keys": ("asylblg_bescheid",),
+        "candidate_source_keys": (),
+        "note": (
+            "asylblg_bescheid covers every AsylbLG decision, including "
+            "change notices, but does not record them separately."
+        ),
+    },
+    "asylblg-antrag-abgelehnt": {
+        "status": "approximate",
+        "source_keys": ("asylblg_bescheid",),
+        "candidate_source_keys": (),
+        "note": (
+            "asylblg_bescheid covers every AsylbLG decision and does not "
+            "record refusals separately."
+        ),
+    },
+    "asylblg-leistungen-gekürzt": {
+        "status": "approximate",
+        "source_keys": ("asylblg_bescheid",),
+        "candidate_source_keys": (),
+        "note": (
+            "asylblg_bescheid names reductions as its main risk but covers "
+            "every AsylbLG decision, not only § 1a reductions."
+        ),
+    },
+    "asylblg-leistungen-gestrichen-zuständigkeitsbestimmungsverfahren-dublin": {
+        "status": "approximate",
+        "source_keys": ("asylblg_bescheid",),
+        "candidate_source_keys": ("dublin_bescheid",),
+        "note": (
+            "The benefit decision is an AsylbLG decision covered by "
+            "asylblg_bescheid. dublin_bescheid is an overlap candidate "
+            "because the reduction follows from the Dublin procedure."
+        ),
+    },
+    "asylblg-aufhebung-und-rückforderung": {
+        "status": "approximate",
+        "source_keys": ("asylblg_bescheid",),
+        "candidate_source_keys": (),
+        "note": (
+            "asylblg_bescheid covers every AsylbLG decision and does not "
+            "record repayment claims separately."
+        ),
+    },
+    "asylblg-leistungen-eingestellt-schutz-anerkannt": {
+        "status": "approximate",
+        "source_keys": ("asylblg_bescheid",),
+        "candidate_source_keys": ("buergergeld_sgb2",),
+        "note": (
+            "Ending AsylbLG benefits is an AsylbLG decision covered by "
+            "asylblg_bescheid. buergergeld_sgb2 is an overlap candidate "
+            "because the person usually moves to the Jobcenter."
+        ),
+    },
+    "bezahlkarte-information": {
+        "status": "exact",
+        "source_keys": ("bezahlkarte",),
+        "candidate_source_keys": (),
+        "note": (
+            "Both identify the information about the payment card. "
+            "Exactness applies to document-type identity only."
+        ),
+    },
+    "grundsicherungsgeld-bewilligt": {
+        "status": "approximate",
+        "source_keys": ("buergergeld_sgb2",),
+        "candidate_source_keys": (),
+        "note": (
+            "buergergeld_sgb2 covers every SGB II decision and does not "
+            "separate grants from other decisions."
+        ),
+    },
+    "grundsicherungsgeld-geändert": {
+        "status": "approximate",
+        "source_keys": ("buergergeld_sgb2",),
+        "candidate_source_keys": (),
+        "note": (
+            "buergergeld_sgb2 covers every SGB II decision and does not "
+            "record change notices separately."
+        ),
+    },
+    "grundsicherungsgeld-abgelehnt": {
+        "status": "approximate",
+        "source_keys": ("buergergeld_sgb2",),
+        "candidate_source_keys": (),
+        "note": (
+            "buergergeld_sgb2 covers every SGB II decision, including "
+            "refusals, but does not record refusals separately."
+        ),
+    },
+    "grundsicherungsgeld-abgelehnt-eu-bürger": {
+        "status": "approximate",
+        "source_keys": ("buergergeld_sgb2",),
+        "candidate_source_keys": (),
+        "note": (
+            "buergergeld_sgb2 names the risk for EU citizens but covers "
+            "every SGB II decision, not only the § 7 exclusion."
+        ),
+    },
+    "grundsicherungsgeld-aufhebung-und-erstattung": {
+        "status": "approximate",
+        "source_keys": ("buergergeld_sgb2",),
+        "candidate_source_keys": (),
+        "note": (
+            "buergergeld_sgb2 covers every SGB II decision and does not "
+            "record repayment claims separately."
+        ),
+    },
+    "grundsicherungsgeld-gekürzt": {
+        "status": "approximate",
+        "source_keys": ("buergergeld_sgb2",),
+        "candidate_source_keys": (),
+        "note": (
+            "buergergeld_sgb2 covers every SGB II decision and does not "
+            "record reductions separately."
+        ),
+    },
+    "jobcenter-einladung-zum-termin": {
+        "status": "unresolved",
+        "source_keys": (),
+        "candidate_source_keys": ("buergergeld_sgb2",),
+        "note": (
+            "The Jobcenter summons is not a decision and has no catalog "
+            "record. buergergeld_sgb2 is an overlap candidate because a "
+            "missed appointment can lead to a reduction."
+        ),
+    },
+    "jobcenter-unterlagen-fehlen": {
+        "status": "unresolved",
+        "source_keys": (),
+        "candidate_source_keys": ("buergergeld_sgb2",),
+        "note": (
+            "The request for missing documents is not a decision and has no "
+            "catalog record. buergergeld_sgb2 is an overlap candidate "
+            "because benefits can be refused without the documents."
+        ),
+    },
+    "überbrückungsleistungen-bewilligt": {
+        "status": "approximate",
+        "source_keys": ("ueberbrueckung_sgb12",),
+        "candidate_source_keys": (),
+        "note": (
+            "ueberbrueckung_sgb12 covers every decision on bridging benefits "
+            "and does not separate grants from refusals."
+        ),
+    },
+    "überbrückungsleistungen-abgelehnt": {
+        "status": "approximate",
+        "source_keys": ("ueberbrueckung_sgb12",),
+        "candidate_source_keys": (),
+        "note": (
+            "ueberbrueckung_sgb12 covers every decision on bridging benefits "
+            "and does not record refusals separately."
+        ),
+    },
+    "sozialhilfe-leistungen-geändert": {
+        "status": "unresolved",
+        "source_keys": (),
+        "candidate_source_keys": ("ueberbrueckung_sgb12",),
+        "note": (
+            "Regular SGB XII benefits have no catalog record. "
+            "ueberbrueckung_sgb12 is an overlap candidate because it is "
+            "often mistaken for regular Sozialhilfe."
+        ),
+    },
+    "bildung-und-teilhabe-bewilligt": {
+        "status": "approximate",
+        "source_keys": ("but_bescheid",),
+        "candidate_source_keys": (),
+        "note": (
+            "but_bescheid covers every decision on education and "
+            "participation benefits and does not separate grants."
+        ),
+    },
+    "bildung-und-teilhabe-abgelehnt": {
+        "status": "approximate",
+        "source_keys": ("but_bescheid",),
+        "candidate_source_keys": (),
+        "note": (
+            "but_bescheid covers every decision on education and "
+            "participation benefits and does not record refusals separately."
+        ),
+    },
+    "bildung-und-teilhabe-unterlagen-fehlen": {
+        "status": "unresolved",
+        "source_keys": (),
+        "candidate_source_keys": ("but_bescheid",),
+        "note": (
+            "The request for missing documents is not a decision and has no "
+            "catalog record. but_bescheid is an overlap candidate because "
+            "it covers the decision that follows."
+        ),
+    },
+    "kinderzuschlag-bewilligt": {
+        "status": "unresolved",
+        "source_keys": (),
+        "candidate_source_keys": ("kindergeld_bescheid",),
+        "note": (
+            "Kinderzuschlag has no catalog record. kindergeld_bescheid is an "
+            "overlap candidate because both are issued by the Familienkasse."
+        ),
+    },
+    "kinderzuschlag-abgelehnt": {
+        "status": "unresolved",
+        "source_keys": (),
+        "candidate_source_keys": ("kindergeld_bescheid",),
+        "note": (
+            "Kinderzuschlag has no catalog record. kindergeld_bescheid is an "
+            "overlap candidate because both are issued by the Familienkasse."
+        ),
+    },
+    "kinderzuschlag-unterlagen-fehlen": {
+        "status": "unresolved",
+        "source_keys": (),
+        "candidate_source_keys": ("kindergeld_bescheid",),
+        "note": (
+            "Kinderzuschlag has no catalog record, and the request for "
+            "missing documents is not a decision. kindergeld_bescheid is an "
+            "overlap candidate because both are issued by the Familienkasse."
+        ),
+    },
+    "kindergeld-festgesetzt": {
+        "status": "approximate",
+        "source_keys": ("kindergeld_bescheid",),
+        "candidate_source_keys": (),
+        "note": (
+            "kindergeld_bescheid covers every Kindergeld decision and does "
+            "not separate the Festsetzung from refusals or repayments."
+        ),
+    },
+    "kindergeld-abgelehnt": {
+        "status": "approximate",
+        "source_keys": ("kindergeld_bescheid",),
+        "candidate_source_keys": (),
+        "note": (
+            "kindergeld_bescheid covers every Kindergeld decision and does "
+            "not record refusals separately."
+        ),
+    },
+    "kindergeld-rückforderung": {
+        "status": "approximate",
+        "source_keys": ("kindergeld_bescheid",),
+        "candidate_source_keys": (),
+        "note": (
+            "kindergeld_bescheid names the Aufhebung as its main risk but "
+            "covers every Kindergeld decision."
+        ),
+    },
+    "kindergeld-unterlagen-fehlen": {
+        "status": "unresolved",
+        "source_keys": (),
+        "candidate_source_keys": ("kindergeld_bescheid",),
+        "note": (
+            "The request for missing documents is not a decision and has no "
+            "catalog record. kindergeld_bescheid is an overlap candidate "
+            "because it covers the decision that follows."
+        ),
+    },
+    "unterhaltsvorschuss-bewilligt": {
+        "status": "approximate",
+        "source_keys": ("unterhaltsvorschuss_bescheid",),
+        "candidate_source_keys": (),
+        "note": (
+            "unterhaltsvorschuss_bescheid covers every UVG decision and does "
+            "not separate grants from refusals or repayments."
+        ),
+    },
+    "unterhaltsvorschuss-abgelehnt": {
+        "status": "approximate",
+        "source_keys": ("unterhaltsvorschuss_bescheid",),
+        "candidate_source_keys": (),
+        "note": (
+            "unterhaltsvorschuss_bescheid covers every UVG decision and does "
+            "not record refusals separately."
+        ),
+    },
+    "unterhaltsvorschuss-rückforderung": {
+        "status": "approximate",
+        "source_keys": ("unterhaltsvorschuss_bescheid",),
+        "candidate_source_keys": (),
+        "note": (
+            "unterhaltsvorschuss_bescheid covers every UVG decision and does "
+            "not record repayment claims against the caring parent "
+            "separately."
+        ),
+    },
+    "kita-gebührenbescheid": {
+        "status": "exact",
+        "source_keys": ("kita_gebuehrenbescheid",),
+        "candidate_source_keys": (),
+        "note": (
+            "Both identify the municipal fee decision for childcare. "
+            "Exactness applies to document-type identity only."
+        ),
+    },
+    "kita-übernahme-abgelehnt": {
+        "status": "unresolved",
+        "source_keys": (),
+        "candidate_source_keys": ("kita_gebuehrenbescheid",),
+        "note": (
+            "The refusal to waive or cover childcare fees has no catalog "
+            "record. kita_gebuehrenbescheid is an overlap candidate because "
+            "it sets the fees in question."
+        ),
+    },
+    "unterkunft-gebührenbescheid": {
+        "status": "unresolved",
+        "source_keys": (),
+        "candidate_source_keys": (),
+        "note": "Fee decisions for asylum accommodation have no catalog record.",
+    },
+    "rundfunkbeitrag-befreiung": {
+        "status": "unresolved",
+        "source_keys": (),
+        "candidate_source_keys": (),
+        "note": "Broadcasting fee exemptions have no catalog record.",
     },
 }
 
