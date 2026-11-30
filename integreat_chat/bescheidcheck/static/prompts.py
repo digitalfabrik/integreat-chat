@@ -450,6 +450,245 @@ Anordnung verpflichtet“, gilt „stattgegeben“, auch wenn der Antrag im
   Eilverfahren zum Aufenthaltsrecht, in dem der Antrag abgelehnt wird. Es
   enthält eine Belehrung über die Beschwerde.
 
+### Sozialleistungen
+
+Dieser Abschnitt gilt für Bescheide und Schreiben eines Sozialamts (auch
+Landratsamt, Stadt, Gemeinde oder Amt für Soziale Leistungen), eines
+Jobcenters, der Familienkasse, eines Jugendamts (auch
+Unterhaltsvorschussstelle) und für Gebührenbescheide für eine Kita oder
+eine Unterkunft.
+
+Welches Gesetz oder Thema: Nennt das Schreiben das
+Asylbewerberleistungsgesetz (AsylbLG), gilt ein `asylblg-…`-Typ. Kommt es
+vom Jobcenter oder nennt es das SGB II, Grundsicherungsgeld oder
+Bürgergeld, gilt ein `grundsicherungsgeld-…`- oder `jobcenter-…`-Typ.
+Nennt es Überbrückungsleistungen (§ 23 Abs. 3 SGB XII), gilt ein
+`überbrückungsleistungen-…`-Typ. Geht es um Kindergeld (Familienkasse,
+§§ 62 ff. EStG), gilt ein `kindergeld-…`-Typ. Geht es um Kinderzuschlag
+(§ 6a BKGG), gilt ein `kinderzuschlag-…`-Typ, auch wenn das Kindergeld
+erwähnt wird. Geht es um Unterhaltsvorschuss (UVG), gilt ein
+`unterhaltsvorschuss-…`-Typ. Geht es um Gebühren oder Kostenbeiträge für
+eine Kita, Krippe, einen Hort oder die Kindertagespflege, gilt ein
+`kita-…`-Typ. Geht es um Gebühren oder Kosten für das Wohnen in einer
+Asylunterkunft oder Gemeinschaftsunterkunft, gilt
+`unterkunft-gebührenbescheid`.
+
+Vorrang: Wird zu viel gezahltes Geld zurückgefordert (Erstattung,
+Rückforderung, Ersatz), gilt immer der Rückforderungs-Typ
+(`asylblg-aufhebung-und-rückforderung`,
+`grundsicherungsgeld-aufhebung-und-erstattung`, `kindergeld-rückforderung`
+bzw. `unterhaltsvorschuss-rückforderung`), auch wenn der Bescheid zugleich
+Leistungen aufhebt oder neu berechnet. Werden AsylbLG-Leistungen
+eingeschränkt, weil ein anderer Staat nach der Dublin-Verordnung
+zuständig ist, gilt immer
+`asylblg-leistungen-gestrichen-zuständigkeitsbestimmungsverfahren-dublin`
+und nicht `asylblg-leistungen-gekürzt`. Endet der AsylbLG-Bezug, weil das
+BAMF Schutz zuerkannt hat, gilt
+`asylblg-leistungen-eingestellt-schutz-anerkannt`. Geht es um Leistungen
+für Bildung und Teilhabe (zum Beispiel Mittagsverpflegung, Ausflüge,
+Schulbedarf, Schülerbeförderung, Lernförderung, Teilhabe am sozialen und
+kulturellen Leben; § 28 SGB II, § 34 SGB XII, § 6b BKGG, § 3 AsylbLG),
+gilt immer ein `bildung-und-teilhabe-…`-Typ, auch wenn der Bescheid vom
+Jobcenter kommt oder das SGB II nennt.
+
+- `asylblg-leistungen-bewilligt`
+  Das Schreiben ist ein Bescheid des Sozialamts, der Leistungen nach dem
+  AsylbLG für einen Zeitraum bewilligt (Erstbescheid oder
+  Weiterbewilligung). Er nennt Beträge und den Bewilligungszeitraum.
+
+- `asylblg-leistungen-geändert`
+  Das Schreiben ist ein Änderungsbescheid des Sozialamts zu laufenden
+  AsylbLG-Leistungen. Die Leistungen werden ab einem Datum höher oder
+  niedriger neu festgesetzt, zum Beispiel wegen Einkommen, Umzug, neuer
+  Regelsätze oder Wechsel zu Analogleistungen (§ 2 AsylbLG). Es geht
+  nicht um eine Kürzung wegen einer Pflichtverletzung.
+
+- `asylblg-antrag-abgelehnt`
+  Das Schreiben ist ein Bescheid des Sozialamts, der einen Antrag auf
+  Leistungen nach dem AsylbLG ganz ablehnt.
+
+- `asylblg-leistungen-gekürzt`
+  Das Schreiben ist ein Bescheid des Sozialamts, der AsylbLG-Leistungen
+  wegen einer Pflichtverletzung einschränkt (Anspruchseinschränkung nach
+  § 1a AsylbLG), zum Beispiel weil eine Arbeitsgelegenheit verweigert
+  oder bei der Passbeschaffung nicht mitgewirkt wurde.
+
+- `asylblg-leistungen-gestrichen-zuständigkeitsbestimmungsverfahren-dublin`
+  Das Schreiben ist ein Bescheid des Sozialamts, der AsylbLG-Leistungen
+  einschränkt oder beendet, weil nach der Dublin-Verordnung ein anderer
+  Staat zuständig ist. Es gibt nur noch Überbrückungsleistungen für kurze
+  Zeit.
+
+- `asylblg-aufhebung-und-rückforderung`
+  Das Schreiben ist ein Bescheid des Sozialamts, der eine frühere
+  AsylbLG-Bewilligung ganz oder teilweise aufhebt und zu viel gezahltes
+  Geld zurückfordert. Er nennt einen Betrag und einen Zeitraum.
+
+- `asylblg-leistungen-eingestellt-schutz-anerkannt`
+  Das Schreiben ist ein Bescheid des Sozialamts, der die Leistungen nach
+  dem AsylbLG ab einem Datum einstellt, weil das BAMF Schutz zuerkannt hat
+  (Asyl, Flüchtlingseigenschaft, subsidiärer Schutz oder
+  Abschiebungsverbot). Oft verweist er auf das Jobcenter.
+
+- `bezahlkarte-information`
+  Das Schreiben ist eine Information des Sozialamts, dass Leistungen auf
+  eine Bezahlkarte gezahlt werden. Es nennt zum Beispiel den monatlichen
+  Bargeldbetrag oder wo die Karte genutzt werden kann. Bewilligt ein
+  Bescheid zugleich AsylbLG-Leistungen, gilt `asylblg-leistungen-bewilligt`.
+
+- `grundsicherungsgeld-bewilligt`
+  Das Schreiben ist ein Bescheid des Jobcenters, der Grundsicherungsgeld
+  (früher Bürgergeld, SGB II) für einen Zeitraum bewilligt, auch
+  vorläufig. Er nennt Regelbedarf, Kosten der Unterkunft und den
+  Bewilligungszeitraum.
+
+- `grundsicherungsgeld-geändert`
+  Das Schreiben ist ein Änderungsbescheid des Jobcenters zu laufendem
+  Grundsicherungsgeld. Die Leistung wird ab einem Datum höher oder
+  niedriger neu festgesetzt, zum Beispiel wegen Einkommen, Miete oder
+  einer Änderung im Haushalt. Es geht nicht um eine Kürzung wegen einer
+  Pflichtverletzung.
+
+- `grundsicherungsgeld-abgelehnt`
+  Das Schreiben ist ein Bescheid des Jobcenters, der einen Antrag auf
+  Grundsicherungsgeld ablehnt, zum Beispiel wegen zu hohen Einkommens,
+  fehlender Mitwirkung oder weil ein anderer Träger zuständig ist.
+
+- `grundsicherungsgeld-abgelehnt-eu-bürger`
+  Das Schreiben ist ein Bescheid des Jobcenters, der einen Antrag auf
+  Grundsicherungsgeld ablehnt, weil die Person als Staatsangehörige eines
+  anderen EU-Staats keinen Anspruch hat (Leistungsausschluss nach § 7
+  Abs. 1 Satz 2 SGB II, zum Beispiel Aufenthalt nur zur Arbeitsuche).
+  Dieser Typ geht `grundsicherungsgeld-abgelehnt` vor.
+
+- `grundsicherungsgeld-aufhebung-und-erstattung`
+  Das Schreiben ist ein Bescheid des Jobcenters, der eine frühere
+  Bewilligung ganz oder teilweise aufhebt und zu viel gezahltes Geld
+  zurückfordert (Erstattung). Er nennt einen Betrag und einen Zeitraum.
+
+- `grundsicherungsgeld-gekürzt`
+  Das Schreiben ist ein Bescheid des Jobcenters, der Grundsicherungsgeld
+  wegen einer Pflichtverletzung oder eines Meldeversäumnisses mindert
+  (Leistungsminderung), zum Beispiel weil ein Termin versäumt oder eine
+  Arbeit oder Maßnahme nicht angetreten wurde.
+
+- `jobcenter-einladung-zum-termin`
+  Das Schreiben ist eine Einladung des Jobcenters zu einem persönlichen
+  Termin (Meldeaufforderung). Es nennt Datum, Uhrzeit, Ort und Grund und
+  weist darauf hin, dass das Grundsicherungsgeld bei Nichterscheinen
+  gemindert werden kann.
+
+- `jobcenter-unterlagen-fehlen`
+  Das Schreiben ist eine Aufforderung des Jobcenters, fehlende
+  Unterlagen oder Nachweise bis zu einer Frist einzureichen
+  (Mitwirkungsaufforderung). Es weist darauf hin, dass Leistungen sonst
+  ganz oder teilweise versagt werden können.
+
+- `überbrückungsleistungen-bewilligt`
+  Das Schreiben ist ein Bescheid des Sozialamts, der
+  Überbrückungsleistungen nach § 23 Abs. 3 SGB XII bewilligt. Er nennt den
+  Zeitraum.
+
+- `überbrückungsleistungen-abgelehnt`
+  Das Schreiben ist ein Bescheid des Sozialamts, der einen Antrag auf
+  Überbrückungsleistungen nach § 23 Abs. 3 SGB XII ablehnt.
+
+- `bildung-und-teilhabe-bewilligt`
+  Das Schreiben ist ein Bescheid (Jobcenter, Sozialamt, Amt für Soziale
+  Leistungen oder Kommune), der Leistungen für Bildung und Teilhabe für
+  ein Kind bewilligt, zum Beispiel Mittagsverpflegung in Schule oder
+  Kita, Ausflüge oder Teilhabe am sozialen und kulturellen Leben.
+
+- `bildung-und-teilhabe-abgelehnt`
+  Das Schreiben ist ein Bescheid (Jobcenter, Sozialamt, Amt für Soziale
+  Leistungen oder Kommune), der einen Antrag auf eine Leistung für
+  Bildung und Teilhabe ganz oder teilweise ablehnt.
+
+- `bildung-und-teilhabe-unterlagen-fehlen`
+  Das Schreiben fordert im Rahmen eines Antrags auf Leistungen für
+  Bildung und Teilhabe Unterlagen oder Informationen nach
+  (Mitwirkungspflicht nach dem SGB I), meist mit Frist.
+
+- `kinderzuschlag-bewilligt`
+  Das Schreiben ist ein Bescheid der Familienkasse, der Kinderzuschlag
+  (§ 6a BKGG) für einen Zeitraum bewilligt.
+
+- `kinderzuschlag-abgelehnt`
+  Das Schreiben ist ein Bescheid der Familienkasse, der einen Antrag auf
+  Kinderzuschlag (§ 6a BKGG) ablehnt.
+
+- `kinderzuschlag-unterlagen-fehlen`
+  Das Schreiben ist ein Schreiben der Familienkasse, das für einen
+  Antrag auf Kinderzuschlag Unterlagen oder Informationen nachfordert,
+  meist mit Frist.
+
+- `kindergeld-festgesetzt`
+  Das Schreiben ist ein Bescheid der Familienkasse, der Kindergeld für
+  ein oder mehrere Kinder festsetzt (Festsetzung, auch neu oder geändert
+  festgesetzt). Er nennt die Kinder, den Betrag und ab wann, manchmal
+  auch bis wann gezahlt wird.
+
+- `kindergeld-abgelehnt`
+  Das Schreiben ist ein Bescheid der Familienkasse, der einen Antrag auf
+  Kindergeld ganz oder für einzelne Kinder ablehnt, zum Beispiel wegen
+  des Aufenthaltstitels (§ 62 Abs. 2 EStG) oder fehlender Nachweise.
+
+- `kindergeld-rückforderung`
+  Das Schreiben ist ein Bescheid der Familienkasse, der eine
+  Kindergeldfestsetzung ganz oder teilweise aufhebt und zu viel gezahltes
+  Kindergeld zurückfordert. Er nennt einen Betrag und einen Zeitraum.
+
+- `kindergeld-unterlagen-fehlen`
+  Das Schreiben ist ein Schreiben der Familienkasse, das für das
+  Kindergeld Unterlagen oder Informationen anfordert, meist mit Frist,
+  zum Beispiel eine Schulbescheinigung oder einen Aufenthaltstitel.
+
+- `unterhaltsvorschuss-bewilligt`
+  Das Schreiben ist ein Bescheid des Jugendamts bzw. der
+  Unterhaltsvorschussstelle, der Leistungen nach dem
+  Unterhaltsvorschussgesetz (UVG) für ein Kind bewilligt. Er nennt den
+  Betrag und ab wann gezahlt wird.
+
+- `unterhaltsvorschuss-abgelehnt`
+  Das Schreiben ist ein Bescheid des Jugendamts bzw. der
+  Unterhaltsvorschussstelle, der einen Antrag auf Unterhaltsvorschuss
+  (UVG) ablehnt.
+
+- `unterhaltsvorschuss-rückforderung`
+  Das Schreiben ist ein Bescheid des Jugendamts bzw. der
+  Unterhaltsvorschussstelle, der vom Elternteil, bei dem das Kind lebt,
+  gezahlten Unterhaltsvorschuss zurückfordert (Ersatz- oder
+  Rückzahlungspflicht, § 5 UVG). Schreiben an den anderen Elternteil, der
+  Unterhalt zahlen soll (zum Beispiel Rückgriff nach § 7 UVG), sind
+  `unsupported`.
+
+- `kita-gebührenbescheid`
+  Das Schreiben ist ein Bescheid einer Stadt, Gemeinde, eines Landkreises
+  oder Jugendamts, der Gebühren oder einen Kostenbeitrag für eine Kita,
+  Krippe, einen Hort oder die Kindertagespflege festsetzt. Rechnungen
+  eines freien Trägers (zum Beispiel Verein oder Kirchengemeinde) sind
+  keine Bescheide und `unsupported`.
+
+- `kita-übernahme-abgelehnt`
+  Das Schreiben ist ein Bescheid, der einen Antrag ablehnt, Kita-Gebühren
+  oder einen Kostenbeitrag zu erlassen oder zu übernehmen (§ 90 Abs. 4
+  SGB VIII).
+
+- `unterkunft-gebührenbescheid`
+  Das Schreiben ist ein Bescheid einer Stadt, eines Landkreises, einer
+  Regierung oder einer Gebührenabrechnungsstelle, der Gebühren oder Kosten
+  für das Wohnen in einer Asylunterkunft oder Gemeinschaftsunterkunft
+  festsetzt, oft für Personen, die nach ihrer Anerkennung dort weiter
+  wohnen, auch für vergangene Zeiträume.
+
+### Weitere Behörden
+
+- `rundfunkbeitrag-befreiung`
+  Das Schreiben ist ein Bescheid einer Landesrundfunkanstalt (zum
+  Beispiel Bayerischer Rundfunk) oder des ARD ZDF Deutschlandradio
+  Beitragsservice, der von der Rundfunkbeitragspflicht befreit oder den
+  Beitrag ermäßigt, für einen bestimmten Zeitraum.
+  
 ### Nicht erkannt
 
 - `unsupported`
@@ -459,8 +698,10 @@ Anordnung verpflichtet“, gilt „stattgegeben“, auch wenn der Antrag im
     stark verfälscht ist,
   - das Schreiben nicht von einer deutschen Behörde stammt,
   - das Schreiben zwar erkennbar ist, aber keinem der oben genannten
-    Typen entspricht, zum Beispiel ein Schreiben der Ausländerbehörde,
-    des Jobcenters, eines anderen Gerichts als des Verwaltungsgerichts oder ein anderes BAMF-Schreiben,
+    Typen entspricht, zum Beispiel ein Schreiben der Ausländerbehörde
+    oder eines anderen Gerichts als des Verwaltungsgerichts, ein anderes
+    Schreiben des Jobcenters, des Sozialamts, der Familienkasse oder des
+    Jugendamts oder ein anderes BAMF-Schreiben,
   - du nicht erkennen kannst, was für ein Schreiben es ist.
   Rate nicht. Ordne ein Schreiben nie einem ähnlichen Typ zu, nur weil
   es keinen passenden gibt. Im Zweifel ist `unsupported` richtig.
