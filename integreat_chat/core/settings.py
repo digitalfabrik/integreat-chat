@@ -163,7 +163,7 @@ BESCHEID_MAX_IMAGES = 10
 BESCHEID_MAX_PDF_PAGES = 10
 BESCHEID_MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 BESCHEID_PAGE_ORDERING = "off"
-BESCHEID_CLASSIFICATION_MODEL = "verdigado-think"
+BESCHEID_CLASSIFICATION_MODEL = "verdigado-pro"
 # Extract structured key details (authority, deadline, ...) with an extra
 # LLM call after classification. Off by default.
 BESCHEID_EXTRACTION_ENABLED = False
