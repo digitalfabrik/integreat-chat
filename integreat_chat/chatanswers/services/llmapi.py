@@ -97,6 +97,9 @@ class LlmPrompt:
                 "type": "json_schema",
                 "json_schema": self.json_schema,
             }
+        reasoning_effort = getattr(settings, "LLM_REASONING_EFFORT", {}).get(self.model)
+        if reasoning_effort is not None:
+            body["reasoning_effort"] = reasoning_effort
         if self.extra_body:
             # Merge provider-specific params at the TOP LEVEL of the
             # request body. This works for LiteLLM (our LLM_SERVER) and
