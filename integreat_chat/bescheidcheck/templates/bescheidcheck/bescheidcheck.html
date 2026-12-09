@@ -1277,7 +1277,7 @@
         translate: "Translating",
         extraction: "Extracting details",
     };
-    const TOTAL_STAGES = 4;
+    const TOTAL_STAGES = {% if extraction_enabled %}4{% else %}3{% endif %};
 
     const translationProgress = { done: 0, total: 0, translated: new Set() };
 
@@ -1355,8 +1355,10 @@
             text +=
                 " · OCR " + (data.stages.ocr || 0) + "s, " +
                 "classify " + (data.stages.classify || 0) + "s, " +
-                "translate " + (data.stages.translate || 0) + "s, " +
-                "extraction " + (data.stages.extraction || 0) + "s";
+                "translate " + (data.stages.translate || 0) + "s";
+            if (data.stages.extraction != null) {
+                text += ", extraction " + data.stages.extraction + "s";
+            }
         }
         els.resultSubtitle.textContent = text;
     }

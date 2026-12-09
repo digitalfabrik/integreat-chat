@@ -164,6 +164,9 @@ BESCHEID_MAX_PDF_PAGES = 10
 BESCHEID_MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 BESCHEID_PAGE_ORDERING = "off"
 BESCHEID_CLASSIFICATION_MODEL = "verdigado-think"
+# Extract structured key details (authority, deadline, ...) with an extra
+# LLM call after classification. Off by default.
+BESCHEID_EXTRACTION_ENABLED = False
 # The slugs double as page slugs in the bescheid-check CMS region, so
 # they must stay in sync with the pages maintained there.
 BESCHEID_SUPPORTED_TYPES = [

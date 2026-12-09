@@ -12,7 +12,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from .services.sanitizer import sanitize_html
 
@@ -1127,6 +1127,7 @@ class AnalyzeEndpointTest(TestCase):
         "integreat_chat.bescheidcheck.services.classification.classify_bescheid"
     )
     @mock.patch("integreat_chat.bescheidcheck.services.ocr.convert_page")
+    @override_settings(BESCHEID_EXTRACTION_ENABLED=True)
     def test_success_flow_with_counseling_question(
         self, mock_convert, mock_classify, mock_translate, mock_find
     ):
@@ -1249,6 +1250,64 @@ class AnalyzeEndpointTest(TestCase):
         self.assertEqual(body["pages"][0]["page_no"], 1)
 
     @mock.patch("integreat_chat.bescheidcheck.services.ocr.convert_page")
+    def test_extraction_is_skipped_by_default(self, mock_convert):
+        """
+        With ``BESCHEID_EXTRACTION_ENABLED`` off (the default) the
+        pipeline must not call the extraction LLM or emit its stage.
+        """
+        mock_convert.side_effect = lambda *a, **kw: _fake_ocr_page(kw.get("page_no", 1))
+
+        with (
+            mock.patch(
+                "integreat_chat.bescheidcheck.services.classification.classify_bescheid",
+                new=mock.AsyncMock(
+                    return_value={
+                        "type": "dublin_decision",
+                        "confidence": 0.9,
+                        "reason": "Test",
+                    }
+                ),
+            ),
+            mock.patch(
+                "integreat_chat.bescheidcheck.services.translation.translate_document_stream",
+                new=_fake_paragraph_stream,
+            ),
+            mock.patch(
+                "integreat_chat.bescheidcheck.views.extraction.extract_structured_data",
+                new=mock.AsyncMock(return_value={"authority": "BAMF"}),
+            ) as mock_extract,
+            mock.patch(
+                "integreat_chat.bescheidcheck.services.counselor.counseling_question",
+                new=mock.AsyncMock(return_value=None),
+            ),
+            mock.patch(
+                "integreat_chat.bescheidcheck.services.explanation.get_explanation",
+                new=mock.AsyncMock(return_value=None),
+            ),
+        ):
+            response = self._post_analyze(
+                [self._upload_helper()],
+                region="region-slug-1",
+                language="en",
+            )
+            events = _drain_sse_response(response)
+
+        result = next(e["data"] for e in events if e["event"] == "result")
+        self.assertEqual(result["status"], "success")
+        self.assertEqual(result["extracted_data"], {})
+        self.assertNotIn("extraction", result["stages"])
+        self.assertEqual(
+            [
+                e
+                for e in events
+                if e["event"] == "stage" and e["data"]["stage"] == "extraction"
+            ],
+            [],
+        )
+        mock_extract.assert_not_awaited()
+
+    @mock.patch("integreat_chat.bescheidcheck.services.ocr.convert_page")
+    @override_settings(BESCHEID_EXTRACTION_ENABLED=True)
     def test_unsupported_extraction_in_result_payload(self, mock_convert):
         mock_convert.side_effect = (
             lambda *a, **kw: _fake_ocr_page(kw.get("page_no", 1))
