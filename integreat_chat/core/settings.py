@@ -87,7 +87,12 @@ INTEGREAT_REGIONS = {
 }
 
 # Configuration Variables for answer service
-LANGUAGE_CLASSIFICATION_MODEL = "gpt-oss:120b"
+LANGUAGE_CLASSIFICATION_MODEL = "verdigado-pro"
+
+# Default reasoning effort sent per model, unless a prompt sets its own.
+LLM_REASONING_EFFORT = {
+    "verdigado-pro": "low",
+}
 
 BESCHEID_OCR = {
     "lang": "de",
@@ -108,22 +113,22 @@ TRANSLATION_MODEL_SUPPORTED_LANGUAGES = [
 
 RAG_SCORE_THRESHOLD = 0.1
 RAG_MAX_PAGES = 3
-RAG_MODEL = "gpt-oss:120b"
+RAG_MODEL = "verdigado-pro"
 RAG_RELEVANCE_CHECK = (
         config["MAIN"].get("RAG_RELEVANCE_CHECK", "True")
     ) == "True"
 RAG_HUMAN_REQUEST_CHECK = (
         config["MAIN"].get("RAG_HUMAN_REQUEST_CHECK", "True")
     ) == "True"
-RAG_RELEVANCE_CHECK_MODEL = "gpt-oss:120b"
+RAG_RELEVANCE_CHECK_MODEL = "verdigado-pro"
 RAG_QUERY_OPTIMIZATION = True
-RAG_QUERY_OPTIMIZATION_MODEL = "gpt-oss:120b"
+RAG_QUERY_OPTIMIZATION_MODEL = "verdigado-pro"
 RAG_CONTEXT_MAX_LENGTH = 60000
 RAG_SUPPORTED_LANGUAGES = ["en", "de"]
 RAG_FALLBACK_LANGUAGE = "en"
 RAG_CONTEXT_LENGTH = 2 # Number of messages passed to LLM if the last message requires context
 RAG_FACT_CHECK = (
-        config["MAIN"].get("RAG_FACT_CHECK", "True")
+        config["MAIN"].get("RAG_FACT_CHECK", "False")
     ) == "True"
 
 # Limit number of messages processed. The last N messages will be used.
