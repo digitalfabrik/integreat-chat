@@ -101,6 +101,7 @@ def ui(request):
             ),
             "counseling_regions": counseling_regions,
             "supported_types": settings.BESCHEID_SUPPORTED_TYPES,
+            "extraction_enabled": settings.BESCHEID_EXTRACTION_ENABLED,
             "csp_nonce": csp_nonce,
         },
     )
@@ -486,31 +487,36 @@ async def _analyze_stream(
             }
         )
 
-        t0 = time.monotonic()
-        yield _stage_event({"stage": "extraction", "index": 4, "status": "started"})
+        # Optional stage, see ``settings.BESCHEID_EXTRACTION_ENABLED``.
+        extracted_data: dict = {}
+        if settings.BESCHEID_EXTRACTION_ENABLED:
+            t0 = time.monotonic()
+            yield _stage_event(
+                {"stage": "extraction", "index": 4, "status": "started"}
+            )
 
-        extracted_data = await extraction.extract_structured_data(
-            document_text=full_text,
-            bescheid_type=cls_result.get("type", "unsupported"),
-            model=settings.BESCHEID_CLASSIFICATION_MODEL,
-        )
+            extracted_data = await extraction.extract_structured_data(
+                document_text=full_text,
+                bescheid_type=cls_result.get("type", "unsupported"),
+                model=settings.BESCHEID_CLASSIFICATION_MODEL,
+            )
 
-        extraction_elapsed = round(time.monotonic() - t0, 2)
-        stages["extraction"] = extraction_elapsed
+            extraction_elapsed = round(time.monotonic() - t0, 2)
+            stages["extraction"] = extraction_elapsed
 
-        LOGGER.info(
-            "analyze: extraction finished in %.2fs",
-            extraction_elapsed,
-        )
+            LOGGER.info(
+                "analyze: extraction finished in %.2fs",
+                extraction_elapsed,
+            )
 
-        yield _stage_event(
-            {
-                "stage": "extraction",
-                "index": 4,
-                "status": "done",
-                "seconds": extraction_elapsed,
-            }
-        )
+            yield _stage_event(
+                {
+                    "stage": "extraction",
+                    "index": 4,
+                    "status": "done",
+                    "seconds": extraction_elapsed,
+                }
+            )
 
         try:
             bescheid_explanation = await explanation.get_explanation(
@@ -640,8 +646,9 @@ async def generate_question(request, language: str = FALLBACK_LANGUAGE):
 @csrf_exempt
 async def analyze(request, language: str = FALLBACK_LANGUAGE):
     """
-    Run the bescheidcheck pipeline (OCR, translate, classify) and look
-    up the explanation page.
+    Run the bescheidcheck pipeline (OCR, translate, classify, and — if
+    ``settings.BESCHEID_EXTRACTION_ENABLED`` is set — structured details
+    extraction) and look up the explanation page.
 
     ``language`` comes from the URL (``/bescheidcheck/analyze/<language>/``)
     and is the target language for both the translation and the
