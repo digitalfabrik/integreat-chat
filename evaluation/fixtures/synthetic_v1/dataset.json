@@ -1,0 +1,92 @@
+{
+  "format": "bescheidcheck-evaluation-dataset",
+  "format_version": 1,
+  "dataset_id": "synthetic_v1",
+  "version": "1.0.0",
+  "reference_version": "2026-12-04",
+  "description": "Synthetic test dataset with invented content (no real documents).",
+  "files": {
+    "manifest": "index.csv",
+    "source_documents": "sources",
+    "references": "annotations",
+    "approval_queue": "approvals.csv"
+  },
+  "manifest_columns": {
+    "document_id": "doc",
+    "filename": "file",
+    "collection_type": "folder_label"
+  },
+  "approval": {
+    "id_column": "doc",
+    "status_column": "state",
+    "approved_status": "approved",
+    "type_column": "type",
+    "provenance_columns": [
+      "state",
+      "annotator"
+    ]
+  },
+  "labels": {
+    "unsupported": "other",
+    "supported": [
+      "invoice",
+      "reminder"
+    ]
+  },
+  "fields": {
+    "sender": {
+      "type": "string",
+      "matching": "exact"
+    },
+    "subject": {
+      "type": "string",
+      "matching": "free_text"
+    },
+    "items": {
+      "type": "list",
+      "matching": "list"
+    },
+    "reply_required": {
+      "type": "boolean",
+      "matching": "exact"
+    },
+    "due_date": {
+      "type": "date",
+      "matching": "date"
+    }
+  },
+  "text_inputs": {
+    "transcript": {
+      "folder": "transcripts",
+      "kind": "manual_transcription",
+      "independent_ground_truth": true
+    }
+  },
+  "classification_references": {
+    "SYN-A4": {
+      "status": "unresolved",
+      "reason": "two plausible types (synthetic case)"
+    }
+  },
+  "cohorts": {
+    "main": {
+      "description": "All documents with a resolved classification.",
+      "exclude": {
+        "SYN-A4": "classification reference unresolved"
+      }
+    }
+  },
+  "default_cohort": "main",
+  "components": {
+    "classifier": {
+      "text_input": "transcript"
+    },
+    "extractor": {
+      "text_input": "transcript"
+    },
+    "ocr": {
+      "text_reference": "transcript"
+    },
+    "end_to_end": {}
+  }
+}

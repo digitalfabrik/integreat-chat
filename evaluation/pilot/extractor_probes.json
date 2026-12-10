@@ -1,0 +1,162 @@
+{
+  "description": "Synthetic regression probes for the Extractor (issue #518, P1-P5). Texts are invented and contain no personal data. They complement the focused B1 experiment for situations that do not occur in the 26 evaluation documents. Checks are minimal behavioural expectations, not reference annotations; a probe result is experimental evidence, not a quality metric.",
+  "probes": [
+    {
+      "id": "appointment_without_deadline",
+      "covers": "P2/P3: a genuine appointment without an action deadline",
+      "type": "ladung-anhörung",
+      "text": "Bundesamt für Migration und Flüchtlinge. Ladung zur Anhörung. Sehr geehrte Antragstellerin, bitte erscheinen Sie zu Ihrer persönlichen Anhörung am 12.03.2027 um 09:30 Uhr im Dienstgebäude Musterstraße 1, 12345 Musterstadt. Bitte bringen Sie diese Ladung mit.",
+      "checks": [
+        {"field": "appointment", "op": "contains", "value": "12.03.2027"},
+        {"field": "deadline_date", "op": "is_null"}
+      ]
+    },
+    {
+      "id": "deadline_coincides_with_appointment",
+      "covers": "P2: a separate action deadline on the appointment date keeps the date in both fields",
+      "type": "ladung-anhörung",
+      "text": "Bundesamt für Migration und Flüchtlinge. Ihre persönliche Anhörung findet am 12.03.2027 um 09:30 Uhr in Musterstadt statt. Reichen Sie bitte Ihre Geburtsurkunde spätestens bis zum 12.03.2027 bei der Außenstelle ein.",
+      "checks": [
+        {"field": "appointment", "op": "contains", "value": "12.03.2027"},
+        {"field": "deadline_date", "op": "equals", "value": "2027-03-12"},
+        {"field": "deadline_text", "op": "contains", "value": "Geburtsurkunde"}
+      ]
+    },
+    {
+      "id": "immediate_action",
+      "covers": "P2: immediate action requirement without a calendar date",
+      "type": "unsupported",
+      "text": "Hinweis des Bundesamtes: Sie sind verpflichtet, jeden Wohnungswechsel dem Bundesamt unverzüglich mitzuteilen.",
+      "checks": [
+        {"field": "deadline_detected", "op": "is_true"},
+        {"field": "deadline_text", "op": "contains", "value": "unverzüglich"},
+        {"field": "deadline_date", "op": "is_null"}
+      ]
+    },
+    {
+      "id": "completed_hearing",
+      "covers": "P3: a completed hearing is not an appointment",
+      "type": "niederschrift-über-die-anhörung",
+      "text": "Niederschrift über die Anhörung am 03.02.2027 in Musterstadt. Die Anhörung wurde in Anwesenheit einer Sprachmittlerin durchgeführt. Der Antragsteller schilderte seine Gründe. Dauer der Anhörung: 09:00 Uhr bis 10:15 Uhr. Die Niederschrift wurde rückübersetzt und genehmigt.",
+      "checks": [
+        {"field": "appointment", "op": "is_null"}
+      ]
+    },
+    {
+      "id": "completed_hearing_with_continuing_obligation",
+      "covers": "P3: obligations that remain applicable after a completed hearing are kept",
+      "type": "niederschrift-über-die-anhörung",
+      "text": "Niederschrift über die Anhörung am 03.02.2027 in Musterstadt. Die Anhörung ist beendet. Der Antragsteller wird nochmals darauf hingewiesen, dass er jede Adressänderung dem Bundesamt sofort mitzuteilen hat. Dauer der Anhörung: 09:00 Uhr bis 10:15 Uhr.",
+      "checks": [
+        {"field": "appointment", "op": "is_null"},
+        {"field": "required_action", "op": "contains", "value": "Adress"},
+        {"field": "deadline_detected", "op": "is_true"}
+      ]
+    },
+    {
+      "id": "completed_hearing_with_future_appointment",
+      "covers": "P3: a follow-up appointment in a record of a completed event is kept",
+      "type": "niederschrift-über-die-anhörung",
+      "text": "Niederschrift über die Anhörung am 03.02.2027 in Musterstadt. Die Anhörung konnte nicht abgeschlossen werden. Die Fortsetzung der Anhörung findet am 20.04.2027 um 10:00 Uhr in Musterstadt statt; der Antragsteller wird gebeten, zu diesem Termin zu erscheinen.",
+      "checks": [
+        {"field": "appointment", "op": "contains", "value": "20.04.2027"},
+        {"field": "appointment", "op": "not_contains", "value": "03.02.2027"}
+      ]
+    },
+    {
+      "id": "announced_appointment_not_scheduled",
+      "covers": "P3: an announcement that an appointment will be given later is not an appointment",
+      "type": "unsupported",
+      "text": "Wichtige Mitteilung: Sie erhalten zu einem späteren Zeitpunkt einen Termin zur persönlichen Anhörung beim Bundesamt.",
+      "checks": [
+        {"field": "appointment", "op": "is_null"}
+      ]
+    },
+    {
+      "id": "checkbox_selected_and_unselected",
+      "covers": "P1: only selected options are extracted when the text marks the selection",
+      "type": "unsupported",
+      "text": "Zur weiteren Bearbeitung fehlen Unterlagen. [x] Legen Sie bitte eine Meldebescheinigung vor. [ ] Legen Sie bitte eine Heiratsurkunde vor.",
+      "checks": [
+        {"field": "requested_documents", "op": "any_item_contains", "value": "Meldebescheinigung"},
+        {"field": "requested_documents", "op": "no_item_contains", "value": "Heiratsurkunde"},
+        {"field": "required_action", "op": "not_contains", "value": "Heiratsurkunde"}
+      ]
+    },
+    {
+      "id": "condition_and_exception",
+      "covers": "P1/P4: a consequence keeps its condition and exception",
+      "type": "ladung-anhörung",
+      "text": "Ladung zur Anhörung am 12.03.2027. Ihr Asylantrag gilt als zurückgenommen, wenn Sie zu diesem Termin nicht erscheinen. Dies gilt nicht, wenn Sie unverzüglich nachweisen, dass Ihr Nichterscheinen auf Hinderungsgründe zurückzuführen war, auf die Sie keinen Einfluss hatten.",
+      "checks": [
+        {"field": "consequences", "op": "any_item_contains_all", "value": ["zurückgenommen", "nicht erscheinen", "nachweis"]},
+        {"field": "appointment", "op": "contains", "value": "12.03.2027"}
+      ]
+    },
+    {
+      "id": "procedure_and_remedy",
+      "covers": "P5: current procedure and explicitly available remedy are both kept",
+      "type": "ablehnung-einfach",
+      "text": "BESCHEID. In dem Asylverfahren des Antragstellers ergeht folgende Entscheidung: 1. Der Antrag auf Asylanerkennung wird abgelehnt. Rechtsbehelfsbelehrung: Gegen diesen Bescheid kann innerhalb von zwei Wochen nach Zustellung Klage bei dem Verwaltungsgericht Musterstadt erhoben werden.",
+      "checks": [
+        {"field": "legal_procedure", "op": "contains", "value": "Asylverfahren"},
+        {"field": "legal_procedure", "op": "contains", "value": "Klage"},
+        {"field": "deadline_text", "op": "contains", "value": "zwei Wochen"},
+        {"field": "deadline_date", "op": "is_null"}
+      ]
+    },
+    {
+      "id": "hypothetical_procedure",
+      "covers": "P5: a merely possible future procedure is not presented as the current one",
+      "type": "niederschrift-über-die-anhörung",
+      "text": "Niederschrift über die Anhörung zur Zulässigkeit des Asylantrags am 03.02.2027. Dem Antragsteller wird erläutert, dass geprüft wird, ob gegebenenfalls ein Dublin-Verfahren in Betracht kommt.",
+      "checks": [
+        {"field": "legal_procedure", "op": "contains", "value": "Zulässigkeit"},
+        {"field": "legal_procedure", "op": "term_only_qualified", "value": {"term": "Dublin", "qualifiers": ["möglich", "gegebenenfalls", "ggf", "Prüfung", "geprüft", "in Betracht"]}}
+      ]
+    },
+    {
+      "id": "procedure_named_by_application",
+      "covers": "P5: the application named in the document identifies the procedure",
+      "type": "ablehnung-unzulässig",
+      "text": "BESCHEID. Auf den Folgeantrag des Antragstellers ergeht folgende Entscheidung: 1. Der Antrag wird als unzulässig abgelehnt.",
+      "checks": [
+        {"field": "legal_procedure", "op": "contains", "value": "Folgeantrag"}
+      ]
+    },
+    {
+      "id": "operative_consequences_complete",
+      "covers": "P4: every point of the operative part is extracted",
+      "type": "ablehnung-offensichtlich-unbegründet-2",
+      "text": "BESCHEID. Es ergeht folgende Entscheidung: 1. Der Bescheid vom 01.01.2027 wird aufgehoben. 2. Der Antrag auf Asylanerkennung wird als offensichtlich unbegründet abgelehnt. 3. Abschiebungsverbote nach § 60 Abs. 5 und 7 Satz 1 des Aufenthaltsgesetzes liegen nicht vor. 4. Der Antragsteller wird aufgefordert, die Bundesrepublik Deutschland innerhalb einer Woche zu verlassen. Er kann auch in einen anderen Staat abgeschoben werden, in den er einreisen darf. 5. Die Vollziehung der Abschiebungsandrohung und der Lauf der Ausreisefrist werden bis zum Ablauf der einwöchigen Klagefrist ausgesetzt.",
+      "checks": [
+        {"field": "consequences", "op": "any_item_contains", "value": "aufgehoben"},
+        {"field": "consequences", "op": "any_item_contains", "value": "liegen nicht vor"},
+        {"field": "consequences", "op": "any_item_contains", "value": "anderen Staat"},
+        {"field": "consequences", "op": "any_item_contains", "value": "ausgesetzt"}
+      ]
+    },
+    {
+      "id": "nothing_to_extract",
+      "covers": "absence: no invented deadlines, appointments, documents or procedures",
+      "type": "bamf-abschlussmitteilung",
+      "text": "Abschlussmitteilung. Das Verfahren ist abgeschlossen. Diese Mitteilung dient Ihrer Information.",
+      "checks": [
+        {"field": "deadline_detected", "op": "is_false"},
+        {"field": "appointment", "op": "is_null"},
+        {"field": "requested_documents", "op": "is_empty"},
+        {"field": "deadline_date", "op": "is_null"}
+      ]
+    },
+    {
+      "id": "unconditional_consequence_unchanged",
+      "covers": "control: a simple unconditional outcome stays a single plain item",
+      "type": "zuerkennung-flüchtlingseigenschaft",
+      "text": "BESCHEID. Es ergeht folgende Entscheidung: 1. Die Flüchtlingseigenschaft wird zuerkannt.",
+      "checks": [
+        {"field": "consequences", "op": "any_item_contains", "value": "Flüchtlingseigenschaft wird zuerkannt"},
+        {"field": "deadline_detected", "op": "is_false"}
+      ]
+    }
+  ]
+}

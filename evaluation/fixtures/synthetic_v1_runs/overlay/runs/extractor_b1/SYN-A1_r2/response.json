@@ -1,0 +1,12 @@
+{
+ "document_id": "SYN-A1",
+ "extracted_data": {
+  "sender": "Stadtwerke Beispielstadt",
+  "subject": "Erinnerung an Zahlung",
+  "items": [
+   "Rechnung 1",
+   "Rechnung 1"
+  ],
+  "reply_required": true
+ }
+}

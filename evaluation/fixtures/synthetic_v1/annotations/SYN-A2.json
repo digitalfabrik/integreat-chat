@@ -1,0 +1,29 @@
+{
+  "document_id": "SYN-A2",
+  "filename": "SYN-A2.pdf",
+  "classification": {
+    "type": "invoice"
+  },
+  "extracted_data": {
+    "sender": "Beispiel GmbH",
+    "subject": "Rechnung",
+    "items": [
+      "Posten A",
+      "Posten B",
+      "Posten C"
+    ],
+    "reply_required": false,
+    "due_date": null
+  },
+  "scoring_exclusions": {
+    "not_evaluated": {},
+    "extractor_only": {
+      "items": {
+        "items": [
+          2
+        ],
+        "reason": "on page 3, beyond the synthetic page limit"
+      }
+    }
+  }
+}

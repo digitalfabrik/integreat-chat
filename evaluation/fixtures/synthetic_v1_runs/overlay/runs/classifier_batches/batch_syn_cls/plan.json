@@ -1,0 +1,33 @@
+{
+ "batch_id": "batch_syn_cls",
+ "repetitions": 2,
+ "planned_requests": 6,
+ "documents": [
+  {
+   "document_id": "SYN-A1",
+   "filename": "SYN-A1.pdf",
+   "reference_type": "reminder",
+   "group": "supported",
+   "truncated": false
+  },
+  {
+   "document_id": "SYN-A2",
+   "filename": "SYN-A2.pdf",
+   "reference_type": "invoice",
+   "group": "supported",
+   "truncated": false
+  },
+  {
+   "document_id": "SYN-A3",
+   "filename": "SYN-A3.pdf",
+   "reference_type": "other",
+   "group": "unsupported",
+   "truncated": false
+  }
+ ],
+ "skipped": [],
+ "fingerprint": {
+  "model": "synthetic-model",
+  "prompt": "syn"
+ }
+}

@@ -1,0 +1,152 @@
+{
+  "document_id": "LIVE-1",
+  "repetition": 1,
+  "attempt": 1,
+  "reference_type": "ladung-anhörung",
+  "group": "supported",
+  "started_at": "2026-12-04T19:27:58.880591+00:00",
+  "finished_at": "2026-12-04T19:29:34.171973+00:00",
+  "duration_s": 95.289,
+  "classify_raised": null,
+  "production_return": {
+    "type": "ladung-anhörung",
+    "confidence": 0.9,
+    "reason": "Das Schreiben ist eine Einladung zur Anhörung mit einem konkreten Termin am 15.01.2030 um 10:00 Uhr."
+  },
+  "effective_production_result": {
+    "type": "ladung-anhörung",
+    "confidence": 0.9,
+    "reason": "Das Schreiben ist eine Einladung zur Anhörung mit einem konkreten Termin am 15.01.2030 um 10:00 Uhr."
+  },
+  "outcome": "prediction",
+  "invalid_reason": null,
+  "raw_content": "{\n  \"confidence\": 0.9,\n  \"type\": \"ladung-anhörung\",\n  \"reason\": \"Das Schreiben ist eine Einladung zur Anhörung mit einem konkreten Termin am 15.01.2030 um 10:00 Uhr.\"\n}",
+  "raw_parsed": {
+    "confidence": 0.9,
+    "type": "ladung-anhörung",
+    "reason": "Das Schreiben ist eine Einladung zur Anhörung mit einem konkreten Termin am 15.01.2030 um 10:00 Uhr."
+  },
+  "raw_type": "ladung-anhörung",
+  "raw_confidence": 0.9,
+  "production_path": "returned_unchanged",
+  "anomalies": [],
+  "end_to_end": {
+    "processing": "completed",
+    "technical": false,
+    "failure_class": null,
+    "http_status": 200,
+    "end_to_end_duration_s": 95.289,
+    "view_total_seconds": 94.3,
+    "stages_seconds": {
+      "ocr": 9.07,
+      "translate": 0.0,
+      "classify": 38.73,
+      "extraction": 45.98
+    },
+    "stage_events": [
+      {
+        "stage": "ocr",
+        "index": 1,
+        "status": "started"
+      },
+      {
+        "stage": "ocr",
+        "index": 1,
+        "status": "done",
+        "pages": 1,
+        "paragraphs": 1,
+        "seconds": 9.07
+      },
+      {
+        "stage": "translate",
+        "index": 2,
+        "status": "started"
+      },
+      {
+        "stage": "translate",
+        "index": 2,
+        "status": "done",
+        "pages": 1,
+        "paragraphs": 0,
+        "seconds": 0.0
+      },
+      {
+        "stage": "classify",
+        "index": 3,
+        "status": "started"
+      },
+      {
+        "stage": "classify",
+        "index": 3,
+        "status": "done",
+        "type": "ladung-anhörung",
+        "confidence": 0.9,
+        "seconds": 38.73
+      },
+      {
+        "stage": "extraction",
+        "index": 4,
+        "status": "started"
+      },
+      {
+        "stage": "extraction",
+        "index": 4,
+        "status": "done",
+        "seconds": 45.98
+      }
+    ],
+    "error_events": [],
+    "pages_processed": 1,
+    "pages_planned_by_limit": 1,
+    "pages_beyond_limit": 0,
+    "paragraphs": 1,
+    "document_text": {
+      "chars": 156,
+      "sha256": "6331bbf603b67add45325f672aa0953080a139fd1ce16efc4c254fb54bdb2316",
+      "model_input_chars": 156,
+      "model_input_sha256": "6331bbf603b67add45325f672aa0953080a139fd1ce16efc4c254fb54bdb2316",
+      "truncated": false,
+      "chars_cut": 0
+    },
+    "classification": {
+      "outcome": "prediction",
+      "invalid_reason": null,
+      "raw_type": "ladung-anhörung",
+      "raw_confidence": 0.9,
+      "production_path": "returned_unchanged",
+      "anomalies": [],
+      "final": {
+        "type": "ladung-anhörung",
+        "confidence": 0.9,
+        "reason": "Das Schreiben ist eine Einladung zur Anhörung mit einem konkreten Termin am 15.01.2030 um 10:00 Uhr."
+      }
+    },
+    "extraction": {
+      "outcome": "success",
+      "error": null
+    },
+    "explanation_present": false,
+    "counseling_present": true,
+    "target_language": "de",
+    "llm_requests": {
+      "classification": 1,
+      "extraction": 1
+    },
+    "llm_failures": [],
+    "degraded": [
+      "no explanation in the final response"
+    ],
+    "anomalies": [],
+    "expected_gate": {
+      "accepted": true,
+      "reasons": [],
+      "basis": "static check of the production limits; the view decides"
+    },
+    "not_observable": [
+      "OCR confidence and layout analysis internals",
+      "translation model output before sanitising",
+      "explanation page source (only presence)"
+    ],
+    "modified_input": false
+  }
+}

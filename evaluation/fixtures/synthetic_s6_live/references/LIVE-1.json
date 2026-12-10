@@ -1,0 +1,11 @@
+{
+ "document_id": "LIVE-1",
+ "filename": "LIVE-1.pdf",
+ "classification": {
+  "type": "ladung-anhörung"
+ },
+ "extracted_data": {
+  "authority": "Musterbehoerde Teststadt",
+  "appointment": "15.01.2030 10:00"
+ }
+}

@@ -1,0 +1,6 @@
+doc,state,type,annotator
+SYN-A1,approved,reminder,synthetic
+SYN-A2,approved,invoice,synthetic
+SYN-A3,approved,other,synthetic
+SYN-A4,approved,reminder,synthetic
+SYN-A5,pending,invoice,synthetic

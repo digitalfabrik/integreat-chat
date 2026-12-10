@@ -1,0 +1,213 @@
+{
+ "approved": {
+  "absence": {
+   "absence_accuracy": null,
+   "absent_reference_slots": 0,
+   "absent_reference_unresolved": 0,
+   "correct_absences": 0,
+   "extra_on_absent_reference": 0,
+   "present_accuracy": 1.0,
+   "present_correct": 1,
+   "present_reference_slots": 1,
+   "present_reference_unresolved": 1
+  },
+  "assessments": {
+   "approved": 0,
+   "approved_by_decision_kind": {},
+   "conflicts": 0,
+   "coverage": 0.0,
+   "distinct_values": 1,
+   "pending": 0,
+   "resolution": {
+    "no_assessment": 1
+   },
+   "semantic_slots": 1,
+   "unresolved": 1
+  },
+  "boolean_fields": {},
+  "fact_level": {
+   "available": false,
+   "reason": "no approved fact-level annotations in this result set"
+  },
+  "field_level": {
+   "f1": 1.0,
+   "fn": 0,
+   "fp": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "tp": 1
+  },
+  "overall": {
+   "correct": 1,
+   "coverage_executed": 1.0,
+   "coverage_resolved": 0.5,
+   "executed_slots": 2,
+   "extra": 0,
+   "incorrect": 0,
+   "lower_bound": 0.5,
+   "missing": 0,
+   "partial": 0,
+   "partial_inclusive_accuracy": 1.0,
+   "pending_slots": 0,
+   "resolved_slots": 1,
+   "scorable_slots": 2,
+   "strict_accuracy": 1.0,
+   "strict_error_rate": 0.0,
+   "technical_failure_rate": 0.0,
+   "technical_failure_slots": 0,
+   "unresolved_slots": 1,
+   "unresolved_without_proposal": 1,
+   "upper_bound": 1.0
+  },
+  "per_field": {
+   "appointment": {
+    "correct": 0,
+    "coverage_executed": 1.0,
+    "coverage_resolved": 0.0,
+    "executed_slots": 1,
+    "extra": 0,
+    "incorrect": 0,
+    "lower_bound": 0.0,
+    "missing": 0,
+    "partial": 0,
+    "partial_inclusive_accuracy": null,
+    "pending_slots": 0,
+    "resolved_slots": 0,
+    "scorable_slots": 1,
+    "strict_accuracy": null,
+    "strict_error_rate": null,
+    "technical_failure_rate": 0.0,
+    "technical_failure_slots": 0,
+    "unresolved_slots": 1,
+    "unresolved_without_proposal": 1,
+    "upper_bound": 1.0
+   },
+   "authority": {
+    "correct": 1,
+    "coverage_executed": 1.0,
+    "coverage_resolved": 1.0,
+    "executed_slots": 1,
+    "extra": 0,
+    "incorrect": 0,
+    "lower_bound": 1.0,
+    "missing": 0,
+    "partial": 0,
+    "partial_inclusive_accuracy": 1.0,
+    "pending_slots": 0,
+    "resolved_slots": 1,
+    "scorable_slots": 1,
+    "strict_accuracy": 1.0,
+    "strict_error_rate": 0.0,
+    "technical_failure_rate": 0.0,
+    "technical_failure_slots": 0,
+    "unresolved_slots": 0,
+    "unresolved_without_proposal": 0,
+    "upper_bound": 1.0
+   }
+  },
+  "per_repetition": {
+   "1": {
+    "correct": 1,
+    "coverage_executed": 1.0,
+    "coverage_resolved": 0.5,
+    "executed_slots": 2,
+    "extra": 0,
+    "incorrect": 0,
+    "lower_bound": 0.5,
+    "missing": 0,
+    "partial": 0,
+    "partial_inclusive_accuracy": 1.0,
+    "pending_slots": 0,
+    "resolved_slots": 1,
+    "scorable_slots": 2,
+    "strict_accuracy": 1.0,
+    "strict_error_rate": 0.0,
+    "technical_failure_rate": 0.0,
+    "technical_failure_slots": 0,
+    "unresolved_slots": 1,
+    "unresolved_without_proposal": 1,
+    "upper_bound": 1.0
+   }
+  },
+  "stability": {
+   "document_field_pairs": 2,
+   "outcome_stability": null,
+   "outcome_stable_pairs": 0,
+   "pairs_all_repetitions_executed": 0,
+   "pairs_all_repetitions_resolved": 0,
+   "pairs_correct_in_all_repetitions": 0,
+   "value_stability": null,
+   "value_stable_pairs": 0
+  },
+  "uncertainty": {
+   "lower_bound": {
+    "documents": 1,
+    "estimate": 0.5,
+    "high": null,
+    "low": null,
+    "method": "document-clustered percentile bootstrap"
+   },
+   "strict_accuracy": {
+    "documents": 1,
+    "estimate": 1.0,
+    "high": null,
+    "low": null,
+    "method": "document-clustered percentile bootstrap"
+   }
+  },
+  "units": {
+   "document_field_pairs": 2,
+   "documents": 1,
+   "eligibility": {
+    "eligible": 2
+   },
+   "outcome_basis": {
+    "automatic": 1,
+    "unresolved": 1
+   },
+   "planned_slots": 2,
+   "repetitions": [
+    1
+   ]
+  },
+  "value_level": {
+   "coverage": 1.0,
+   "f1": 1.0,
+   "fn": 0,
+   "fp": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "slots_counted": 1,
+   "slots_not_determinable": 0,
+   "tp": 1
+  }
+ },
+ "component": "extraction",
+ "documents": [
+  {
+   "correct": 1,
+   "coverage_executed": 1.0,
+   "coverage_resolved": 0.5,
+   "document_id": "LIVE-1",
+   "executed_slots": 2,
+   "extra": 0,
+   "incorrect": 0,
+   "lower_bound": 0.5,
+   "missing": 0,
+   "partial": 0,
+   "partial_inclusive_accuracy": 1.0,
+   "pending_slots": 0,
+   "repetitions": 1,
+   "resolved_slots": 1,
+   "scorable_slots": 2,
+   "strict_accuracy": 1.0,
+   "strict_error_rate": 0.0,
+   "technical_failure_rate": 0.0,
+   "technical_failure_slots": 0,
+   "unresolved_slots": 1,
+   "unresolved_without_proposal": 1,
+   "upper_bound": 1.0
+  }
+ ],
+ "result_run_id": "extraction-f2cc509433b7"
+}

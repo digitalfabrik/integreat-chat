@@ -1,0 +1,64 @@
+{
+  "document_id": "LIVE-1",
+  "repetition": 1,
+  "attempt": 1,
+  "reference_type": "ladung-anhörung",
+  "group": "supported",
+  "started_at": "2026-12-04T19:26:59.877164+00:00",
+  "finished_at": "2026-12-04T19:27:00.891812+00:00",
+  "duration_s": 1.014,
+  "classify_raised": null,
+  "production_return": null,
+  "effective_production_result": {
+    "type": null,
+    "confidence": null
+  },
+  "outcome": "technical_failure",
+  "invalid_reason": null,
+  "raw_content": null,
+  "raw_parsed": null,
+  "raw_type": null,
+  "raw_confidence": null,
+  "production_path": "http_error",
+  "anomalies": [],
+  "end_to_end": {
+    "processing": "http_error",
+    "technical": true,
+    "failure_class": "unknown",
+    "http_status": 400,
+    "end_to_end_duration_s": 1.014,
+    "view_total_seconds": null,
+    "stages_seconds": null,
+    "stage_events": [],
+    "error_events": [],
+    "pages_processed": null,
+    "pages_planned_by_limit": 1,
+    "pages_beyond_limit": 0,
+    "paragraphs": 0,
+    "document_text": null,
+    "classification": {
+      "outcome": "not_processed"
+    },
+    "extraction": {
+      "outcome": "not_processed"
+    },
+    "explanation_present": null,
+    "counseling_present": null,
+    "target_language": null,
+    "llm_requests": {},
+    "llm_failures": [],
+    "degraded": [],
+    "anomalies": [],
+    "expected_gate": {
+      "accepted": true,
+      "reasons": [],
+      "basis": "static check of the production limits; the view decides"
+    },
+    "not_observable": [
+      "OCR confidence and layout analysis internals",
+      "translation model output before sanitising",
+      "explanation page source (only presence)"
+    ],
+    "modified_input": false
+  }
+}

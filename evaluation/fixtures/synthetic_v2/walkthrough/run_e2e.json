@@ -1,0 +1,24 @@
+{
+ "dataset": "evaluation/datasets/walkthrough_v2",
+ "retry": {
+  "unsent_backoff_s": 0
+ },
+ "purpose": "synthetic_v2 walkthrough (offline script)",
+ "component": "end_to_end",
+ "documents": [
+  "MB-101",
+  "MB-102",
+  "MB-105"
+ ],
+ "model": {
+  "name": "offline-a"
+ },
+ "component_configuration": {
+  "region": "region-slug-1",
+  "extraction_enabled": true
+ },
+ "output": {
+  "execution_id": "e2e_a"
+ },
+ "label": "production view, end to end"
+}

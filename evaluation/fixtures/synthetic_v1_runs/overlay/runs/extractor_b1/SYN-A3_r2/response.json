@@ -1,0 +1,12 @@
+{
+ "document_id": "SYN-A3",
+ "extracted_data": {
+  "sender": null,
+  "subject": null,
+  "items": [
+   "Gutschein"
+  ],
+  "reply_required": true,
+  "due_date": "2030-03-01"
+ }
+}

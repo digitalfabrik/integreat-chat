@@ -1,0 +1,17 @@
+{
+ "document_id": "SYN-A1",
+ "repetition": 1,
+ "attempt": 2,
+ "reference_type": "reminder",
+ "group": "supported",
+ "duration_s": 1.0,
+ "outcome": "prediction",
+ "raw_type": "reminder",
+ "invalid_reason": null,
+ "effective_production_result": {
+  "type": "reminder",
+  "confidence": 0.9
+ },
+ "production_path": "returned_unchanged",
+ "anomalies": []
+}

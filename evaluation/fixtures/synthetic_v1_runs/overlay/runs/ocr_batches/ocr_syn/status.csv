@@ -1,0 +1,6 @@
+document_id,variant,page_no,attempt,status,record,error
+SYN-A1,x,1,1,success,pages/SYN-A1/p01_a1.json,
+SYN-A1,x,2,1,success,pages/SYN-A1/p02_a1.json,
+SYN-A2,x,1,1,success,pages/SYN-A2/p01_a1.json,
+SYN-A2,x,2,1,success,pages/SYN-A2/p02_a1.json,
+SYN-A3,x,1,1,failed,,synthetic converter error

@@ -1,0 +1,10 @@
+document_id,experiment,repetition,status,run_dir,error
+SYN-A1,B1,1,success,runs/extractor_b1/SYN-A1_r1,
+SYN-A1,B1,2,success,runs/extractor_b1/SYN-A1_r2,
+SYN-A2,B1,1,success,runs/extractor_b1/SYN-A2_r1,
+SYN-A2,B1,2,extraction_failure,runs/extractor_b1/SYN-A2_r2,synthetic timeout
+SYN-A2,B1,2,extraction_failure,runs/extractor_b1/SYN-A2_r2,synthetic timeout
+SYN-A3,B1,1,success,runs/extractor_b1/SYN-A3_r1,
+SYN-A3,B1,2,success,runs/extractor_b1/SYN-A3_r2,
+SYN-A4,B1,1,success,runs/extractor_b1/SYN-A4_r1,
+SYN-A5,B1,1,success,runs/extractor_b1/SYN-A5_r1,

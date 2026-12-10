@@ -1,0 +1,171 @@
+[
+  {
+    "event": "stage",
+    "data": {
+      "stage": "ocr",
+      "index": 1,
+      "status": "started"
+    }
+  },
+  {
+    "event": "stage",
+    "data": {
+      "stage": "ocr",
+      "index": 1,
+      "status": "done",
+      "pages": 1,
+      "paragraphs": 1,
+      "seconds": 9.07
+    }
+  },
+  {
+    "event": "pages",
+    "data": {
+      "pages": [
+        {
+          "page_no": 1,
+          "original_html": "<div class=\"bc-page\"><p data-para-id=\"p-1-0\">Synthetisches Testdokument ohne echte Daten Musterbehoerde Teststadt Einladung zur Anhoerung am 15.01.2030 um 10:00 Uhr Bitte bringen Sie Ihren Ausweis mit.</p></div>",
+          "translated_html": "<div class=\"bc-page\"><p data-para-id=\"p-1-0\">Synthetisches Testdokument ohne echte Daten Musterbehoerde Teststadt Einladung zur Anhoerung am 15.01.2030 um 10:00 Uhr Bitte bringen Sie Ihren Ausweis mit.</p></div>",
+          "paragraphs": [
+            {
+              "id": "p-1-0",
+              "text": "Synthetisches Testdokument ohne echte Daten Musterbehoerde Teststadt Einladung zur Anhoerung am 15.01.2030 um 10:00 Uhr Bitte bringen Sie Ihren Ausweis mit.",
+              "x": 0.112745,
+              "y": 0.075126,
+              "width": 0.570261,
+              "height": 0.126263
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "event": "stage",
+    "data": {
+      "stage": "translate",
+      "index": 2,
+      "status": "started"
+    }
+  },
+  {
+    "event": "stage",
+    "data": {
+      "stage": "translate",
+      "index": 2,
+      "status": "done",
+      "pages": 1,
+      "paragraphs": 0,
+      "seconds": 0.0
+    }
+  },
+  {
+    "event": "stage",
+    "data": {
+      "stage": "classify",
+      "index": 3,
+      "status": "started"
+    }
+  },
+  {
+    "event": "stage",
+    "data": {
+      "stage": "classify",
+      "index": 3,
+      "status": "done",
+      "type": "ladung-anhörung",
+      "confidence": 0.9,
+      "seconds": 38.73
+    }
+  },
+  {
+    "event": "stage",
+    "data": {
+      "stage": "extraction",
+      "index": 4,
+      "status": "started"
+    }
+  },
+  {
+    "event": "stage",
+    "data": {
+      "stage": "extraction",
+      "index": 4,
+      "status": "done",
+      "seconds": 45.98
+    }
+  },
+  {
+    "event": "counseling",
+    "data": {
+      "question": "Wo kann ich Allgemeine Migrationsberatung finden?",
+      "question_language": "de",
+      "counseling_name": "Allgemeine Migrationsberatung",
+      "bescheid_type": "ladung-anhörung",
+      "region": "region-slug-1"
+    }
+  },
+  {
+    "event": "result",
+    "data": {
+      "status": "success",
+      "classification": {
+        "type": "ladung-anhörung",
+        "confidence": 0.9,
+        "reason": "Das Schreiben ist eine Einladung zur Anhörung mit einem konkreten Termin am 15.01.2030 um 10:00 Uhr."
+      },
+      "extracted_data": {
+        "authority": "Musterbehoerde Teststadt",
+        "document_type": "ladung-anhörung",
+        "topic": "Einladung zur Anhoerung",
+        "required_action": "Bringen Sie Ihren Ausweis mit",
+        "requested_documents": [
+          "Ausweis"
+        ],
+        "deadline_detected": false,
+        "deadline_date": null,
+        "deadline_text": null,
+        "consequences": [],
+        "appointment": "15.01.2030 um 10:00 Uhr",
+        "legal_procedure": "Anhoerung",
+        "risk_level": null,
+        "confidence": 1.0
+      },
+      "source_language": "de",
+      "target_language": "de",
+      "region": "region-slug-1",
+      "counseling": {
+        "question": "Wo kann ich Allgemeine Migrationsberatung finden?",
+        "question_language": "de",
+        "counseling_name": "Allgemeine Migrationsberatung",
+        "bescheid_type": "ladung-anhörung",
+        "region": "region-slug-1"
+      },
+      "explanation": null,
+      "pages": [
+        {
+          "page_no": 1,
+          "original_html": "<div class=\"bc-page\"><p data-para-id=\"p-1-0\">Synthetisches Testdokument ohne echte Daten Musterbehoerde Teststadt Einladung zur Anhoerung am 15.01.2030 um 10:00 Uhr Bitte bringen Sie Ihren Ausweis mit.</p></div>",
+          "translated_html": "<div class=\"bc-page\"><p data-para-id=\"p-1-0\">Synthetisches Testdokument ohne echte Daten Musterbehoerde Teststadt Einladung zur Anhoerung am 15.01.2030 um 10:00 Uhr Bitte bringen Sie Ihren Ausweis mit.</p></div>",
+          "paragraphs": [
+            {
+              "id": "p-1-0",
+              "text": "Synthetisches Testdokument ohne echte Daten Musterbehoerde Teststadt Einladung zur Anhoerung am 15.01.2030 um 10:00 Uhr Bitte bringen Sie Ihren Ausweis mit.",
+              "x": 0.112745,
+              "y": 0.075126,
+              "width": 0.570261,
+              "height": 0.126263
+            }
+          ]
+        }
+      ],
+      "stages": {
+        "ocr": 9.07,
+        "translate": 0.0,
+        "classify": 38.73,
+        "extraction": 45.98
+      },
+      "total_seconds": 94.3
+    }
+  }
+]

@@ -1,0 +1,17 @@
+{
+ "document_id": "SYN-A3",
+ "repetition": 1,
+ "attempt": 1,
+ "reference_type": "other",
+ "group": "unsupported",
+ "duration_s": 1.0,
+ "outcome": "prediction",
+ "raw_type": "other",
+ "invalid_reason": null,
+ "effective_production_result": {
+  "type": "other",
+  "confidence": 0.9
+ },
+ "production_path": "returned_unchanged",
+ "anomalies": []
+}

@@ -1,0 +1,12 @@
+{
+ "document_id": "SYN-A2",
+ "extracted_data": {
+  "sender": "Beispiel GmbH",
+  "subject": "Rechnung",
+  "items": [
+   "Posten A"
+  ],
+  "reply_required": false,
+  "due_date": null
+ }
+}
