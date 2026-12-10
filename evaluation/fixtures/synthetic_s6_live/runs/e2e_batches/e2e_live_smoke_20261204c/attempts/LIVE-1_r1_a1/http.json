@@ -1,0 +1,8 @@
+{
+  "url": "/bescheidcheck/analyze/de/",
+  "region": "region-slug-1",
+  "language": "de",
+  "http_status": 200,
+  "content_type": "text/event-stream",
+  "duration_s": 95.289
+}

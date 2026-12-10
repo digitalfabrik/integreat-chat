@@ -1,0 +1,14 @@
+{
+ "document_id": "SYN-A2",
+ "repetition": 2,
+ "attempt": 1,
+ "reference_type": "invoice",
+ "group": "supported",
+ "duration_s": 1.0,
+ "outcome": "technical_failure",
+ "raw_type": null,
+ "invalid_reason": null,
+ "effective_production_result": null,
+ "production_path": null,
+ "anomalies": []
+}

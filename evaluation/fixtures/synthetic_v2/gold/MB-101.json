@@ -1,0 +1,16 @@
+{
+ "document_id": "MB-101",
+ "filename": "brief_eins.pdf",
+ "classification": {
+  "type": "einstellungsbescheid"
+ },
+ "extracted_data": {
+  "topic": "Einstellung des Asylverfahrens",
+  "requested_documents": [],
+  "deadline_detected": false,
+  "risk_level": "medium"
+ },
+ "scoring_exclusions": {
+  "not_evaluated": {}
+ }
+}

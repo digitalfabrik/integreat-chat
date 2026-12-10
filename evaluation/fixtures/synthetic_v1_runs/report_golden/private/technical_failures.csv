@@ -1,0 +1,14 @@
+section,component,document_id,filename,repetition,unit,execution_status,error,attempts,evidence
+Classification,classification,SYN-A2,SYN-A2.pdf,2,document type,technical_failure,,2,attempts/SYN-A2_r2_a*/result.json
+Extraction,extraction,SYN-A2,SYN-A2.pdf,2,field=sender,technical_failure,synthetic timeout,2,runs/extractor_b1/SYN-A2_r2
+Extraction,extraction,SYN-A2,SYN-A2.pdf,2,field=subject,technical_failure,synthetic timeout,2,runs/extractor_b1/SYN-A2_r2
+Extraction,extraction,SYN-A2,SYN-A2.pdf,2,field=items,technical_failure,synthetic timeout,2,runs/extractor_b1/SYN-A2_r2
+Extraction,extraction,SYN-A2,SYN-A2.pdf,2,field=reply_required,technical_failure,synthetic timeout,2,runs/extractor_b1/SYN-A2_r2
+Extraction,extraction,SYN-A2,SYN-A2.pdf,2,field=due_date,technical_failure,synthetic timeout,2,runs/extractor_b1/SYN-A2_r2
+Extraction without proposals,extraction,SYN-A2,SYN-A2.pdf,2,field=sender,technical_failure,synthetic timeout,2,runs/extractor_b1/SYN-A2_r2
+Extraction without proposals,extraction,SYN-A2,SYN-A2.pdf,2,field=subject,technical_failure,synthetic timeout,2,runs/extractor_b1/SYN-A2_r2
+Extraction without proposals,extraction,SYN-A2,SYN-A2.pdf,2,field=items,technical_failure,synthetic timeout,2,runs/extractor_b1/SYN-A2_r2
+Extraction without proposals,extraction,SYN-A2,SYN-A2.pdf,2,field=reply_required,technical_failure,synthetic timeout,2,runs/extractor_b1/SYN-A2_r2
+Extraction without proposals,extraction,SYN-A2,SYN-A2.pdf,2,field=due_date,technical_failure,synthetic timeout,2,runs/extractor_b1/SYN-A2_r2
+OCR,ocr,SYN-A3,SYN-A3.pdf,,page=1,technical_failure,page not converted,,
+OCR,ocr,SYN-A3,SYN-A3.pdf,,document=limits,not_run,not processed by production: upload rejected (synthetic size limit),,

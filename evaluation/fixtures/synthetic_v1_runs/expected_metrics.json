@@ -1,0 +1,332 @@
+{
+ "note": "Hand-computed from the fixture and the definitions in evaluation/pilot/METRICS.md. S = eligible field slots, X = S with a usable response, R = X with an outcome, U = X without one.",
+ "extraction": {
+  "derivation": {
+   "slots": "40 = A1,A2,A3 x 2 repetitions x 5 fields + A4,A5 x 1 x 5",
+   "eligibility": "A3 subject not_evaluated (2 unannotated); A4 unresolved classification (5); A5 approval pending (5 no_reference); 40-12 = 28 eligible",
+   "executed": "A2 r2 extraction_failure -> 5 technical failures; X = 23; S - X = 5 not executed, all technical (0 invalid outputs, 0 not run by production)",
+   "outcomes": "A1r1 5 correct (whitespace, final period, date format normalised); A1r2 sender incorrect, subject correct via approved decision, items pending ([Rechnung 1, Rechnung 1]: tp1 fp1 -> unreviewed), reply correct, due_date missing key; A2r1 sender, subject correct, items partial (1 of 2 scored items; item 3 excluded), reply false correct, due null correct absence; A3r1 sender extra, items [] correct, reply false correct, due null correct; A3r2 sender null correct, items extra, reply true incorrect, due extra",
+   "counts": "correct 5+2+4+3+1 = 15; partial 1; incorrect 2; missing 1; extra 3; R = 22; U = 1",
+   "rates": "strict 15/22; lower 15/28; upper (15+1)/28; partial-inclusive 16/22; executed 23/28; resolved 22/28; technical failures 5/28",
+   "absence": "absent references in R: A2r1 due; A3r1 sender, items, due; A3r2 sender, items, due = 7; correct 4; present 15, correct 11",
+   "field_level": "TP correct with reference value 11; FP incorrect 2 + extra 3 + partial 1 = 6; FN incorrect 2 + missing 1 + partial 1 = 4",
+   "value_level": "TP: A1r1 5, A1r2 subject + reply 2, A2r1 sender + subject + 1 item + reply 4, A3r1 reply 1 = 12; FP: A1r2 sender 1, A3r1 sender 1, A3r2 item + reply + due 3 = 5; FN: A1r2 sender + due 2, A2r1 missing item 1, A3r2 reply 1 = 4",
+   "boolean": "reply_required: A1r1 TT, A1r2 TT, A2r1 FF, A3r1 FF, A3r2 F->T: tp2 fp1 fn0 tn2",
+   "repetitions": "r1: R 14, correct 12; r2: S 14, X 9, R 8, correct 3",
+   "stability": "pairs with all repetitions executed: A1 5 + A3 4 = 9; identical normalised value only A1 reply -> 1; all resolved 8 (A1 items pending); same outcome: A1 subject, A1 reply -> 2",
+   "provisional": "pending items proposal partial: correct 15, partial 2, R 23",
+   "layer": "override A3 r2 reply incorrect -> correct: correct 16, incorrect 1"
+  },
+  "units": {
+   "planned_slots": 40,
+   "eligibility": {
+    "eligible": 28,
+    "unannotated": 2,
+    "unresolved_reference": 5,
+    "no_reference": 5
+   },
+   "documents": 3,
+   "document_field_pairs": 14,
+   "repetitions": [
+    1,
+    2
+   ]
+  },
+  "overall": {
+   "scorable_slots": 28,
+   "executed_slots": 23,
+   "not_executed_slots": 5,
+   "technical_failure_slots": 5,
+   "invalid_output_slots": 0,
+   "not_run_slots": 0,
+   "resolved_slots": 22,
+   "unresolved_slots": 1,
+   "pending_slots": 1,
+   "unresolved_without_proposal": 0,
+   "correct": 15,
+   "partial": 1,
+   "missing": 1,
+   "incorrect": 2,
+   "extra": 3,
+   "strict_accuracy": 0.6818,
+   "strict_error_rate": 0.3182,
+   "lower_bound": 0.5357,
+   "upper_bound": 0.5714,
+   "partial_inclusive_accuracy": 0.7273,
+   "coverage_executed": 0.8214,
+   "coverage_resolved": 0.7857,
+   "technical_failure_rate": 0.1786,
+   "invalid_output_rate": 0.0,
+   "not_run_rate": 0.0
+  },
+  "absence": {
+   "absent_reference_slots": 7,
+   "correct_absences": 4,
+   "absence_accuracy": 0.5714,
+   "extra_on_absent_reference": 3,
+   "present_reference_slots": 15,
+   "present_correct": 11,
+   "present_accuracy": 0.7333,
+   "present_reference_unresolved": 1,
+   "absent_reference_unresolved": 0
+  },
+  "field_level": {
+   "tp": 11,
+   "fp": 6,
+   "fn": 4,
+   "precision": 0.6471,
+   "recall": 0.7333,
+   "f1": 0.6875
+  },
+  "value_level": {
+   "tp": 12,
+   "fp": 5,
+   "fn": 4,
+   "precision": 0.7059,
+   "recall": 0.75,
+   "f1": 0.7273,
+   "slots_counted": 22,
+   "slots_not_determinable": 0,
+   "coverage": 1.0
+  },
+  "boolean_fields": {
+   "reply_required": {
+    "tp": 2,
+    "fp": 1,
+    "fn": 0,
+    "tn": 2,
+    "invalid_or_missing": 0,
+    "precision": 0.6667,
+    "recall": 1.0,
+    "f1": 0.8,
+    "specificity": 0.6667
+   }
+  },
+  "per_repetition": {
+   "1": {
+    "resolved_slots": 14,
+    "correct": 12,
+    "strict_accuracy": 0.8571
+   },
+   "2": {
+    "scorable_slots": 14,
+    "executed_slots": 9,
+    "resolved_slots": 8,
+    "correct": 3,
+    "strict_accuracy": 0.375,
+    "lower_bound": 0.2143
+   }
+  },
+  "per_field_sender": {
+   "scorable_slots": 6,
+   "executed_slots": 5,
+   "resolved_slots": 5,
+   "correct": 3,
+   "incorrect": 1,
+   "extra": 1
+  },
+  "stability": {
+   "document_field_pairs": 14,
+   "pairs_all_repetitions_executed": 9,
+   "value_stable_pairs": 1,
+   "value_stability": 0.1111,
+   "pairs_all_repetitions_resolved": 8,
+   "outcome_stable_pairs": 2,
+   "outcome_stability": 0.25,
+   "pairs_correct_in_all_repetitions": 2
+  },
+  "documents": {
+   "SYN-A1": {
+    "scorable_slots": 10,
+    "executed_slots": 10,
+    "resolved_slots": 9,
+    "correct": 7
+   },
+   "SYN-A2": {
+    "scorable_slots": 10,
+    "executed_slots": 5,
+    "resolved_slots": 5,
+    "correct": 4
+   },
+   "SYN-A3": {
+    "scorable_slots": 8,
+    "executed_slots": 8,
+    "resolved_slots": 8,
+    "correct": 4
+   }
+  },
+  "provisional_overall": {
+   "resolved_slots": 23,
+   "correct": 15,
+   "partial": 2,
+   "strict_accuracy": 0.6522,
+   "lower_bound": 0.5357,
+   "upper_bound": 0.5357
+  },
+  "layer_overall": {
+   "correct": 16,
+   "incorrect": 1,
+   "strict_accuracy": 0.7273
+  }
+ },
+ "classification": {
+  "derivation": {
+   "slots": "plan: A1, A2, A3 x 2 = 6 eligible slots; A4 unresolved reference, A5 no approved reference (not planned)",
+   "scored": "A2 r2 only technical failures -> not scored; 5 scored slots; coverage 5/6",
+   "attempts": "8 attempts, 3 technical failures (A1r1 a1, A2r2 a1, a2)",
+   "raw": "(reminder,reminder) (reminder,invoice) (invoice,invoice) (other,other) (other,<invalid_output>): correct 3",
+   "per_label_raw": "reminder tp1 fn1; invoice tp1 fp1; other tp1 fn1 (invalid output)",
+   "macro_raw": "P (1+0.5+1)/3, R (0.5+1+0.5)/3, F1 (2/3+2/3+2/3)/3",
+   "micro_raw": "tp3 fp1 fn2 (the invalid output is no prediction of a label)",
+   "effective": "A3 r2 falls back to other: correct 4; other tp2 -> F1 1",
+   "detection_raw": "positive other: tp1 (A3r1), fn1 (A3r2 invalid), tn3; wrong supported type 1 (A1r2)"
+  },
+  "raw": {
+   "correct": 3,
+   "scored_slots": 5,
+   "eligible_slots": 6,
+   "accuracy": 0.6,
+   "error_rate": 0.4,
+   "invalid_outputs": 1,
+   "invalid_output_rate": 0.2,
+   "technical_failure_slots": 1,
+   "coverage": 0.8333,
+   "attempts": 8,
+   "technical_failure_rate_attempts": 0.375,
+   "per_label": {
+    "reminder": [
+     1,
+     0,
+     1,
+     1.0,
+     0.5,
+     0.6667
+    ],
+    "invoice": [
+     1,
+     1,
+     0,
+     0.5,
+     1.0,
+     0.6667
+    ],
+    "other": [
+     1,
+     0,
+     1,
+     1.0,
+     0.5,
+     0.6667
+    ]
+   },
+   "macro": {
+    "precision": 0.8333,
+    "recall": 0.6667,
+    "f1": 0.6667
+   },
+   "micro": {
+    "tp": 3,
+    "fp": 1,
+    "fn": 2,
+    "precision": 0.75,
+    "recall": 0.6,
+    "f1": 0.6667
+   },
+   "detection": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 1,
+    "tn": 3,
+    "supported_given_other_supported_type": 1
+   },
+   "examples_per_class": {
+    "invoice": {
+     "slots": 1,
+     "documents": 1
+    },
+    "other": {
+     "slots": 2,
+     "documents": 1
+    },
+    "reminder": {
+     "slots": 2,
+     "documents": 1
+    }
+   },
+   "per_repetition": {
+    "1": [
+     3,
+     3
+    ],
+    "2": [
+     2,
+     0
+    ]
+   },
+   "eligibility_documents": {
+    "eligible": 3,
+    "unresolved_reference": 1,
+    "no_reference": 1
+   },
+   "stable_documents": 0
+  },
+  "effective": {
+   "correct": 4,
+   "accuracy": 0.8,
+   "macro_f1": 0.7778
+  }
+ },
+ "ocr": {
+  "derivation": {
+   "A1 p1": "ref 'Synthetic letter SYN-A1. Invented text only.' (44 chars, 6 words), OCR 'Synthetic leter ... only!': 1 deletion + 1 substitution; words: 2 substitutions",
+   "A1 p2": "ref 'Kurz.' (5 chars, 1 word), OCR 'Kurz': 1 deletion; words: 1 substitution",
+   "A2 p1": "ref 44 chars, 6 words, OCR adds ' XY': 3 insertions; words: 1 insertion",
+   "A2 p2": "converted, no reference page -> not scored",
+   "A3 p1": "conversion failed -> technical failure",
+   "cer": "micro (2+1+3)/(44+5+44); macro (2/44+1/5+3/44)/3; median 3/44; document macro (3/49+3/44)/2",
+   "wer": "micro (2+1+1)/(6+1+6); macro (2/6+1/1+1/6)/3",
+   "duration": "A1 pages 2.0 s each, A2 pages 4.0 s each"
+  },
+  "pages": {
+   "planned": 5,
+   "converted": 4,
+   "failed": 1,
+   "technical_failure_rate": 0.2,
+   "without_reference": 1,
+   "scored": 3,
+   "reliable": 0
+  },
+  "all_scored_pages": {
+   "cer_micro": 0.0645,
+   "cer_macro": 0.1045,
+   "cer_median": 0.0682,
+   "cer_document_macro": 0.0647,
+   "wer_micro": 0.3077,
+   "wer_macro": 0.5,
+   "char_reference_units": 93,
+   "char_insertions": 3,
+   "char_deletions": 2,
+   "char_substitutions": 1,
+   "word_reference_units": 13,
+   "word_insertions": 1,
+   "word_deletions": 0,
+   "word_substitutions": 3
+  },
+  "limits": {
+   "upload_rejected": [
+    "SYN-A3"
+   ],
+   "documents_with_pages_beyond_limit": 1,
+   "pages_beyond_limit": 1
+  },
+  "completeness": {
+   "documents": 3,
+   "complete": 2
+  },
+  "duration": {
+   "total_s": 12.0,
+   "per_page_median_s": 3.0,
+   "per_page_max_s": 4.0
+  }
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "dataset": "evaluation/datasets/walkthrough_v2",
+ "retry": {
+  "unsent_backoff_s": 0
+ },
+ "purpose": "synthetic_v2 walkthrough (offline script)",
+ "component": "ocr",
+ "output": {
+  "execution_id": "ocr_a"
+ },
+ "label": "OCR on the original documents"
+}

@@ -1,0 +1,334 @@
+{
+ "component": "classification",
+ "effective": {
+  "accuracy": 1.0,
+  "attempts": 1,
+  "confusion": {
+   "matrix": {
+    "ladung-anhörung": {
+     "ladung-anhörung": 1
+    }
+   },
+   "predictions": [
+    "ladung-anhörung"
+   ],
+   "references": [
+    "ladung-anhörung"
+   ]
+  },
+  "correct": 1,
+  "coverage": 1.0,
+  "documents": {
+   "all_correct": 1,
+   "count": 1,
+   "majority_correct": 1,
+   "stability": 1.0,
+   "stable": 1,
+   "table": [
+    {
+     "accuracy": 1.0,
+     "all_correct": true,
+     "correct": 1,
+     "distinct_labels": 1,
+     "document_id": "LIVE-1",
+     "evaluated": 1,
+     "filename": null,
+     "group": "supported",
+     "majority_correct": true,
+     "majority_label": "ladung-anhörung",
+     "planned": 1,
+     "predictions": "r1=ladung-anhörung",
+     "reference_type": "ladung-anhörung",
+     "stable": true,
+     "truncated": null
+    }
+   ],
+   "without_majority": 0
+  },
+  "error_rate": 0.0,
+  "examples_per_class": {
+   "ladung-anhörung": {
+    "documents": 1,
+    "slots": 1
+   }
+  },
+  "invalid_output_rate": 0.0,
+  "invalid_outputs": 0,
+  "label_rule": {
+   "macro": "observed",
+   "rules": {
+    "declared": "all labels declared in dataset.json; labels without references and predictions are listed with null metrics and left out of the macro average",
+    "observed": "labels that occur as a reference or as a valid prediction in the scored slots (classifier_baseline_analysis.per_label); undefined precision/recall/F1 counts as 0 in the macro average"
+   }
+  },
+  "macro": {
+   "f1": 1.0,
+   "labels": 1,
+   "precision": 1.0,
+   "predicted_only_labels": 0,
+   "recall": 1.0
+  },
+  "micro": {
+   "f1": 1.0,
+   "fn": 0,
+   "fp": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "tp": 1
+  },
+  "not_run_slots": 0,
+  "per_label": [
+   {
+    "f1": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "label": "ladung-anhörung",
+    "precision": 1.0,
+    "predicted": 1,
+    "predicted_only": false,
+    "recall": 1.0,
+    "support": 1,
+    "tp": 1
+   }
+  ],
+  "per_label_declared": [
+   {
+    "f1": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "label": "ladung-anhörung",
+    "precision": 1.0,
+    "predicted": 1,
+    "predicted_only": false,
+    "recall": 1.0,
+    "support": 1,
+    "tp": 1
+   },
+   {
+    "f1": null,
+    "fn": 0,
+    "fp": 0,
+    "label": "unsupported",
+    "precision": null,
+    "predicted": 0,
+    "predicted_only": false,
+    "recall": null,
+    "support": 0,
+    "tp": 0
+   }
+  ],
+  "per_repetition": {
+   "1": {
+    "accuracy": 1.0,
+    "correct": 1,
+    "scored": 1
+   }
+  },
+  "technical_failure_rate_attempts": 0.0,
+  "technical_failure_slots": 0,
+  "uncertainty": {
+   "accuracy": {
+    "documents": 1,
+    "estimate": 1.0,
+    "high": null,
+    "low": null,
+    "method": "document-clustered percentile bootstrap"
+   }
+  },
+  "units": {
+   "eligibility_documents": {
+    "eligible": 1
+   },
+   "eligible_documents": 1,
+   "eligible_slots": 1,
+   "not_in_cohort_documents": [],
+   "planned_slots": 1,
+   "repetitions": [
+    1
+   ],
+   "scored_documents": 1,
+   "scored_slots": 1,
+   "unresolved_reference_documents": []
+  },
+  "unsupported_detection": {
+   "denominator_slots": 1,
+   "f1": null,
+   "fn": 0,
+   "fp": 0,
+   "precision": null,
+   "recall": null,
+   "specificity": 1.0,
+   "supported_given_other_supported_type": 0,
+   "tn": 1,
+   "tp": 0
+  },
+  "unsupported_reference_slots": 0,
+  "view": "effective"
+ },
+ "raw": {
+  "accuracy": 1.0,
+  "attempts": 1,
+  "confusion": {
+   "matrix": {
+    "ladung-anhörung": {
+     "ladung-anhörung": 1
+    }
+   },
+   "predictions": [
+    "ladung-anhörung"
+   ],
+   "references": [
+    "ladung-anhörung"
+   ]
+  },
+  "correct": 1,
+  "coverage": 1.0,
+  "documents": {
+   "all_correct": 1,
+   "count": 1,
+   "majority_correct": 1,
+   "stability": 1.0,
+   "stable": 1,
+   "table": [
+    {
+     "accuracy": 1.0,
+     "all_correct": true,
+     "correct": 1,
+     "distinct_labels": 1,
+     "document_id": "LIVE-1",
+     "evaluated": 1,
+     "filename": null,
+     "group": "supported",
+     "majority_correct": true,
+     "majority_label": "ladung-anhörung",
+     "planned": 1,
+     "predictions": "r1=ladung-anhörung",
+     "reference_type": "ladung-anhörung",
+     "stable": true,
+     "truncated": null
+    }
+   ],
+   "without_majority": 0
+  },
+  "error_rate": 0.0,
+  "examples_per_class": {
+   "ladung-anhörung": {
+    "documents": 1,
+    "slots": 1
+   }
+  },
+  "invalid_output_rate": 0.0,
+  "invalid_outputs": 0,
+  "label_rule": {
+   "macro": "observed",
+   "rules": {
+    "declared": "all labels declared in dataset.json; labels without references and predictions are listed with null metrics and left out of the macro average",
+    "observed": "labels that occur as a reference or as a valid prediction in the scored slots (classifier_baseline_analysis.per_label); undefined precision/recall/F1 counts as 0 in the macro average"
+   }
+  },
+  "macro": {
+   "f1": 1.0,
+   "labels": 1,
+   "precision": 1.0,
+   "predicted_only_labels": 0,
+   "recall": 1.0
+  },
+  "micro": {
+   "f1": 1.0,
+   "fn": 0,
+   "fp": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "tp": 1
+  },
+  "not_run_slots": 0,
+  "per_label": [
+   {
+    "f1": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "label": "ladung-anhörung",
+    "precision": 1.0,
+    "predicted": 1,
+    "predicted_only": false,
+    "recall": 1.0,
+    "support": 1,
+    "tp": 1
+   }
+  ],
+  "per_label_declared": [
+   {
+    "f1": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "label": "ladung-anhörung",
+    "precision": 1.0,
+    "predicted": 1,
+    "predicted_only": false,
+    "recall": 1.0,
+    "support": 1,
+    "tp": 1
+   },
+   {
+    "f1": null,
+    "fn": 0,
+    "fp": 0,
+    "label": "unsupported",
+    "precision": null,
+    "predicted": 0,
+    "predicted_only": false,
+    "recall": null,
+    "support": 0,
+    "tp": 0
+   }
+  ],
+  "per_repetition": {
+   "1": {
+    "accuracy": 1.0,
+    "correct": 1,
+    "scored": 1
+   }
+  },
+  "technical_failure_rate_attempts": 0.0,
+  "technical_failure_slots": 0,
+  "uncertainty": {
+   "accuracy": {
+    "documents": 1,
+    "estimate": 1.0,
+    "high": null,
+    "low": null,
+    "method": "document-clustered percentile bootstrap"
+   }
+  },
+  "units": {
+   "eligibility_documents": {
+    "eligible": 1
+   },
+   "eligible_documents": 1,
+   "eligible_slots": 1,
+   "not_in_cohort_documents": [],
+   "planned_slots": 1,
+   "repetitions": [
+    1
+   ],
+   "scored_documents": 1,
+   "scored_slots": 1,
+   "unresolved_reference_documents": []
+  },
+  "unsupported_detection": {
+   "denominator_slots": 1,
+   "f1": null,
+   "fn": 0,
+   "fp": 0,
+   "precision": null,
+   "recall": null,
+   "specificity": 1.0,
+   "supported_given_other_supported_type": 0,
+   "tn": 1,
+   "tp": 0
+  },
+  "unsupported_reference_slots": 0,
+  "view": "raw"
+ },
+ "result_run_id": "classification-26e71e21cac5"
+}

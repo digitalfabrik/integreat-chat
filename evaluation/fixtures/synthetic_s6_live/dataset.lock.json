@@ -1,0 +1,16 @@
+{
+  "generated_at": "2026-12-04T19:26:02.623509+00:00",
+  "dataset_id": "synthetic_s6_live",
+  "version": "1.0.0",
+  "reference_version": "2026-12-04",
+  "dataset_fingerprint": "5fc6016023864fe814069a63676621b7d4e47a6b84e24516061f2fbef3fa60a7",
+  "reference_fingerprint": "d1c782466e2a57207fa17fac244af8820ca71e24282f022cd413002b07292dd2",
+  "files": {
+    "approvals.csv": "dd97c1f228617eb59f3ea47168b8c29ba3d28d99a0cf189ab83736b772bf3851",
+    "dataset.json": "9f9eb8c9914bf47e8e1990721e50251b61dcc8b0e920ae3dcd17ff5cac181b20",
+    "manifest.csv": "309799bcb02bf982c14e65a4e802e7646ce840638d2019195269d7225ae7ef96",
+    "references/LIVE-1.json": "90bcd92f5e9cc2f7f2f59171fb578aa07ccac53c69a3738d43fccfe3fe817b89",
+    "sources/LIVE-1.pdf": "1488598fda874fd0c4159cafd90ba0572223062b741f8a2c90ef4d0b342cdff7",
+    "transcripts/LIVE-1.txt": "31c729b1f92cf4292fb9c568a9d06c50bfcd3048e841b9ae3f822bcdac50845f"
+  }
+}

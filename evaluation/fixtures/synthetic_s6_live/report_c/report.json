@@ -1,0 +1,621 @@
+{
+ "comparisons": [],
+ "counts": {
+  "critical": {},
+  "error_statistics": {
+   "change": {},
+   "critical": {},
+   "in_multiple_configurations": 0,
+   "observations": 0,
+   "repeated_within_a_configuration": 0,
+   "unique_errors": 0
+  },
+  "errors": 0,
+  "pending": 1,
+  "pending_assessments": 0,
+  "technical": 0
+ },
+ "critical_rule": {
+  "fields": [],
+  "legal_significance": []
+ },
+ "dataset": {
+  "dataset_fingerprint": "5fc6016023864fe814069a63676621b7d4e47a6b84e24516061f2fbef3fa60a7",
+  "dataset_id": "synthetic_s6_live",
+  "file_count": 6,
+  "reference_fingerprint": "d1c782466e2a57207fa17fac244af8820ca71e24282f022cd413002b07292dd2",
+  "reference_version": "2026-12-04",
+  "version": "1.0.0"
+ },
+ "format": "bescheidcheck-evaluation-report",
+ "format_version": 1,
+ "inputs": [
+  {
+   "kind": "e2e_summary",
+   "sha256": "45f3b403e5424f026faa186355d93f61f43c1d66ed48323f4d8606ca9ecce71f"
+  },
+  {
+   "kind": "results",
+   "sha256": "ed047c0e11f126b94a01d8a6f5b380e9df9b42fadfd8df93326bca1c5919ba96"
+  },
+  {
+   "kind": "metrics",
+   "sha256": "1cff88b529141236692ace8d7d0b26582a37796383e84692aba9fe5035d8a38d"
+  },
+  {
+   "kind": "results",
+   "sha256": "e6f521633bd284e7e9cb67cb4e7baa1b034c556d79c81fa1515902ccba39c7a2"
+  },
+  {
+   "kind": "metrics",
+   "sha256": "e06c2b82a878e0531f47cdcf89dd08865a5c991090b4ce7f68881c6f8676200a"
+  }
+ ],
+ "limitations": [
+  "End to end (processing): not observable in end-to-end runs: OCR confidence and layout analysis internals; translation model output before sanitising; explanation page source (only presence).",
+  "Classification (final response): only 1 document(s); intervals are wide or not computed.",
+  "Extraction (final response): 1 slots have no approved outcome; the headline is approved-only and the true accuracy lies between the bounds [0.5000, 1.0000].",
+  "Extraction (final response): only 1 document(s); intervals are wide or not computed.",
+  "Causes are shown only where an annotation was supplied; none are inferred.",
+  "Repetitions of the same document are not independent samples; intervals resample whole documents."
+ ],
+ "mode": "shareable",
+ "report_id": "synthetic-s6-live-c",
+ "sections": [
+  {
+   "chain": "end_to_end",
+   "component": "end_to_end",
+   "name": "End to end (processing)",
+   "summary": {
+    "anomalies": 0,
+    "attempts": 1,
+    "classification_outcomes": {
+     "prediction": 1
+    },
+    "coverage": {
+     "completed": 1,
+     "planned": 1,
+     "rate": 1.0
+    },
+    "degraded": {
+     "no explanation in the final response": 1
+    },
+    "durations_s": {
+     "end_to_end_max": 95.289,
+     "end_to_end_median": 95.289,
+     "stages_median": {
+      "classify": 38.73,
+      "extraction": 45.98,
+      "ocr": 9.07,
+      "translate": 0.0
+     }
+    },
+    "execution_mode": "end_to_end",
+    "extraction_outcomes": {
+     "success": 1
+    },
+    "final_outcomes": {
+     "prediction": 1
+    },
+    "input_variant": "original",
+    "limits": {
+     "documents_beyond_page_limit": 0,
+     "text_truncated_slots": 0,
+     "upload_rejected_slots": 0
+    },
+    "llm_requests": 2,
+    "llm_requests_by_purpose": {
+     "classification": 1,
+     "extraction": 1
+    },
+    "modified_input": false,
+    "planned_slots": 1,
+    "processing": {
+     "completed": 1
+    },
+    "production_rejections": 0,
+    "run_complete": true,
+    "run_states": {
+     "done": 1
+    },
+    "slots_run": 1,
+    "technical_failures": 0
+   }
+  },
+  {
+   "chain": "end_to_end",
+   "component": "classification",
+   "derived": {
+    "critical_errors": 0,
+    "errors": 0,
+    "pending_assessments": 0,
+    "pending_units": 0,
+    "technical_units": 0,
+    "unique_errors": 0
+   },
+   "metrics": {
+    "effective": {
+     "accuracy": 1.0,
+     "attempts": 1,
+     "confusion": {
+      "matrix": {
+       "ladung-anhörung": {
+        "ladung-anhörung": 1
+       }
+      },
+      "predictions": [
+       "ladung-anhörung"
+      ],
+      "references": [
+       "ladung-anhörung"
+      ]
+     },
+     "correct": 1,
+     "coverage": 1.0,
+     "documents": {
+      "all_correct": 1,
+      "count": 1,
+      "majority_correct": 1,
+      "stability": 1.0,
+      "stable": 1,
+      "without_majority": 0
+     },
+     "error_rate": 0.0,
+     "examples_per_class": {
+      "ladung-anhörung": {
+       "documents": 1,
+       "slots": 1
+      }
+     },
+     "invalid_output_rate": 0.0,
+     "invalid_outputs": 0,
+     "macro": {
+      "f1": 1.0,
+      "labels": 1,
+      "precision": 1.0,
+      "predicted_only_labels": 0,
+      "recall": 1.0
+     },
+     "micro": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 1
+     },
+     "not_run_slots": 0,
+     "per_label": [
+      {
+       "f1": 1.0,
+       "fn": 0,
+       "fp": 0,
+       "label": "ladung-anhörung",
+       "precision": 1.0,
+       "predicted": 1,
+       "predicted_only": false,
+       "recall": 1.0,
+       "support": 1,
+       "tp": 1
+      }
+     ],
+     "per_label_declared": [
+      {
+       "f1": 1.0,
+       "fn": 0,
+       "fp": 0,
+       "label": "ladung-anhörung",
+       "precision": 1.0,
+       "predicted": 1,
+       "predicted_only": false,
+       "recall": 1.0,
+       "support": 1,
+       "tp": 1
+      },
+      {
+       "f1": null,
+       "fn": 0,
+       "fp": 0,
+       "label": "unsupported",
+       "precision": null,
+       "predicted": 0,
+       "predicted_only": false,
+       "recall": null,
+       "support": 0,
+       "tp": 0
+      }
+     ],
+     "per_repetition": {
+      "1": {
+       "accuracy": 1.0,
+       "correct": 1,
+       "scored": 1
+      }
+     },
+     "technical_failure_rate_attempts": 0.0,
+     "technical_failure_slots": 0,
+     "uncertainty": {
+      "accuracy": {
+       "documents": 1,
+       "estimate": 1.0,
+       "high": null,
+       "low": null,
+       "method": "document-clustered percentile bootstrap"
+      }
+     },
+     "units": {
+      "eligibility_documents": {
+       "eligible": 1
+      },
+      "eligible_documents": 1,
+      "eligible_slots": 1,
+      "planned_slots": 1,
+      "repetitions": [
+       1
+      ],
+      "scored_documents": 1,
+      "scored_slots": 1
+     },
+     "unsupported_detection": {
+      "denominator_slots": 1,
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "precision": null,
+      "recall": null,
+      "specificity": 1.0,
+      "supported_given_other_supported_type": 0,
+      "tn": 1,
+      "tp": 0
+     },
+     "unsupported_reference_slots": 0
+    },
+    "raw": {
+     "accuracy": 1.0,
+     "attempts": 1,
+     "confusion": {
+      "matrix": {
+       "ladung-anhörung": {
+        "ladung-anhörung": 1
+       }
+      },
+      "predictions": [
+       "ladung-anhörung"
+      ],
+      "references": [
+       "ladung-anhörung"
+      ]
+     },
+     "correct": 1,
+     "coverage": 1.0,
+     "documents": {
+      "all_correct": 1,
+      "count": 1,
+      "majority_correct": 1,
+      "stability": 1.0,
+      "stable": 1,
+      "without_majority": 0
+     },
+     "error_rate": 0.0,
+     "examples_per_class": {
+      "ladung-anhörung": {
+       "documents": 1,
+       "slots": 1
+      }
+     },
+     "invalid_output_rate": 0.0,
+     "invalid_outputs": 0,
+     "macro": {
+      "f1": 1.0,
+      "labels": 1,
+      "precision": 1.0,
+      "predicted_only_labels": 0,
+      "recall": 1.0
+     },
+     "micro": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 1
+     },
+     "not_run_slots": 0,
+     "per_label": [
+      {
+       "f1": 1.0,
+       "fn": 0,
+       "fp": 0,
+       "label": "ladung-anhörung",
+       "precision": 1.0,
+       "predicted": 1,
+       "predicted_only": false,
+       "recall": 1.0,
+       "support": 1,
+       "tp": 1
+      }
+     ],
+     "per_label_declared": [
+      {
+       "f1": 1.0,
+       "fn": 0,
+       "fp": 0,
+       "label": "ladung-anhörung",
+       "precision": 1.0,
+       "predicted": 1,
+       "predicted_only": false,
+       "recall": 1.0,
+       "support": 1,
+       "tp": 1
+      },
+      {
+       "f1": null,
+       "fn": 0,
+       "fp": 0,
+       "label": "unsupported",
+       "precision": null,
+       "predicted": 0,
+       "predicted_only": false,
+       "recall": null,
+       "support": 0,
+       "tp": 0
+      }
+     ],
+     "per_repetition": {
+      "1": {
+       "accuracy": 1.0,
+       "correct": 1,
+       "scored": 1
+      }
+     },
+     "technical_failure_rate_attempts": 0.0,
+     "technical_failure_slots": 0,
+     "uncertainty": {
+      "accuracy": {
+       "documents": 1,
+       "estimate": 1.0,
+       "high": null,
+       "low": null,
+       "method": "document-clustered percentile bootstrap"
+      }
+     },
+     "units": {
+      "eligibility_documents": {
+       "eligible": 1
+      },
+      "eligible_documents": 1,
+      "eligible_slots": 1,
+      "planned_slots": 1,
+      "repetitions": [
+       1
+      ],
+      "scored_documents": 1,
+      "scored_slots": 1
+     },
+     "unsupported_detection": {
+      "denominator_slots": 1,
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "precision": null,
+      "recall": null,
+      "specificity": 1.0,
+      "supported_given_other_supported_type": 0,
+      "tn": 1,
+      "tp": 0
+     },
+     "unsupported_reference_slots": 0
+    }
+   },
+   "name": "Classification (final response)",
+   "run_id": "classification-26e71e21cac5"
+  },
+  {
+   "chain": "end_to_end",
+   "component": "extraction",
+   "derived": {
+    "by_decision_basis": {
+     "automatic": {
+      "correct": 1,
+      "resolved": 1
+     }
+    },
+    "critical_errors": 0,
+    "errors": 0,
+    "pending_assessments": 0,
+    "pending_units": 1,
+    "technical_units": 0,
+    "unique_errors": 0
+   },
+   "metrics": {
+    "approved": {
+     "absence": {
+      "absence_accuracy": null,
+      "absent_reference_slots": 0,
+      "absent_reference_unresolved": 0,
+      "correct_absences": 0,
+      "extra_on_absent_reference": 0,
+      "present_accuracy": 1.0,
+      "present_correct": 1,
+      "present_reference_slots": 1,
+      "present_reference_unresolved": 1
+     },
+     "assessments": {
+      "approved": 0,
+      "approved_by_decision_kind": {},
+      "conflicts": 0,
+      "coverage": 0.0,
+      "distinct_values": 1,
+      "pending": 0,
+      "resolution": {
+       "no_assessment": 1
+      },
+      "semantic_slots": 1,
+      "unresolved": 1
+     },
+     "boolean_fields": {},
+     "fact_level": {
+      "available": false,
+      "reason": "no approved fact-level annotations in this result set"
+     },
+     "field_level": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 1
+     },
+     "overall": {
+      "correct": 1,
+      "coverage_executed": 1.0,
+      "coverage_resolved": 0.5,
+      "executed_slots": 2,
+      "extra": 0,
+      "incorrect": 0,
+      "lower_bound": 0.5,
+      "missing": 0,
+      "partial": 0,
+      "partial_inclusive_accuracy": 1.0,
+      "pending_slots": 0,
+      "resolved_slots": 1,
+      "scorable_slots": 2,
+      "strict_accuracy": 1.0,
+      "strict_error_rate": 0.0,
+      "technical_failure_rate": 0.0,
+      "technical_failure_slots": 0,
+      "unresolved_slots": 1,
+      "unresolved_without_proposal": 1,
+      "upper_bound": 1.0
+     },
+     "per_field": {
+      "appointment": {
+       "correct": 0,
+       "coverage_executed": 1.0,
+       "coverage_resolved": 0.0,
+       "executed_slots": 1,
+       "extra": 0,
+       "incorrect": 0,
+       "lower_bound": 0.0,
+       "missing": 0,
+       "partial": 0,
+       "partial_inclusive_accuracy": null,
+       "pending_slots": 0,
+       "resolved_slots": 0,
+       "scorable_slots": 1,
+       "strict_accuracy": null,
+       "strict_error_rate": null,
+       "technical_failure_rate": 0.0,
+       "technical_failure_slots": 0,
+       "unresolved_slots": 1,
+       "unresolved_without_proposal": 1,
+       "upper_bound": 1.0
+      },
+      "authority": {
+       "correct": 1,
+       "coverage_executed": 1.0,
+       "coverage_resolved": 1.0,
+       "executed_slots": 1,
+       "extra": 0,
+       "incorrect": 0,
+       "lower_bound": 1.0,
+       "missing": 0,
+       "partial": 0,
+       "partial_inclusive_accuracy": 1.0,
+       "pending_slots": 0,
+       "resolved_slots": 1,
+       "scorable_slots": 1,
+       "strict_accuracy": 1.0,
+       "strict_error_rate": 0.0,
+       "technical_failure_rate": 0.0,
+       "technical_failure_slots": 0,
+       "unresolved_slots": 0,
+       "unresolved_without_proposal": 0,
+       "upper_bound": 1.0
+      }
+     },
+     "per_repetition": {
+      "1": {
+       "correct": 1,
+       "coverage_executed": 1.0,
+       "coverage_resolved": 0.5,
+       "executed_slots": 2,
+       "extra": 0,
+       "incorrect": 0,
+       "lower_bound": 0.5,
+       "missing": 0,
+       "partial": 0,
+       "partial_inclusive_accuracy": 1.0,
+       "pending_slots": 0,
+       "resolved_slots": 1,
+       "scorable_slots": 2,
+       "strict_accuracy": 1.0,
+       "strict_error_rate": 0.0,
+       "technical_failure_rate": 0.0,
+       "technical_failure_slots": 0,
+       "unresolved_slots": 1,
+       "unresolved_without_proposal": 1,
+       "upper_bound": 1.0
+      }
+     },
+     "stability": {
+      "document_field_pairs": 2,
+      "outcome_stability": null,
+      "outcome_stable_pairs": 0,
+      "pairs_all_repetitions_executed": 0,
+      "pairs_all_repetitions_resolved": 0,
+      "pairs_correct_in_all_repetitions": 0,
+      "value_stability": null,
+      "value_stable_pairs": 0
+     },
+     "uncertainty": {
+      "lower_bound": {
+       "documents": 1,
+       "estimate": 0.5,
+       "high": null,
+       "low": null,
+       "method": "document-clustered percentile bootstrap"
+      },
+      "strict_accuracy": {
+       "documents": 1,
+       "estimate": 1.0,
+       "high": null,
+       "low": null,
+       "method": "document-clustered percentile bootstrap"
+      }
+     },
+     "units": {
+      "document_field_pairs": 2,
+      "documents": 1,
+      "eligibility": {
+       "eligible": 2
+      },
+      "outcome_basis": {
+       "automatic": 1,
+       "unresolved": 1
+      },
+      "planned_slots": 2,
+      "repetitions": [
+       1
+      ]
+     },
+     "value_level": {
+      "coverage": 1.0,
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "slots_counted": 1,
+      "slots_not_determinable": 0,
+      "tp": 1
+     }
+    },
+    "layers": {}
+   },
+   "name": "Extraction (final response)",
+   "run_id": "extraction-f2cc509433b7"
+  }
+ ],
+ "title": "S6 live smoke run c (synthetic letter): end-to-end report"
+}

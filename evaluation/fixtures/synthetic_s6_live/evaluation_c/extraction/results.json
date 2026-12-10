@@ -1,0 +1,208 @@
+{
+ "component": "extraction",
+ "configuration": {
+  "assessment_sources": [],
+  "batches": [
+   "e2e_live_smoke_20261204c"
+  ],
+  "cohort": null,
+  "evaluator": "eval_extraction",
+  "format_version": 1,
+  "layers": {},
+  "reuse_rule": null,
+  "run_configurations": [
+   {
+    "commit": "004394aeeccd069dc9b0718abc66a0c71e439a24",
+    "document_type_source": "production_e2e",
+    "execution_mode": "end_to_end",
+    "experiment": "s6-live-smoke",
+    "input_variant": "original",
+    "max_chars": 20000,
+    "model": "verdigado-think",
+    "production_diff_sha256": "2c942d3df00ed607213be91c7ef6b6fe2339f1d3b536b12fc8602679efef7f73",
+    "prompt_template_sha256": "c0d22658be4e9ca04501106805772f24f6454426aeb3e4f93c34db0e8efd1a0f",
+    "schema_sha256": "09c4685feab18161f8357b65ef9214e67253bc8927bc29bc3f97c143e5619029"
+   }
+  ],
+  "scope": "extraction_only"
+ },
+ "configuration_fingerprint": "b2c33faf593f5479a9466a16c12476eb46c9144e2128374a718775ab95c28a0e",
+ "dataset": {
+  "dataset_fingerprint": "5fc6016023864fe814069a63676621b7d4e47a6b84e24516061f2fbef3fa60a7",
+  "dataset_id": "synthetic_s6_live",
+  "reference_fingerprint": "d1c782466e2a57207fa17fac244af8820ca71e24282f022cd413002b07292dd2",
+  "reference_version": "2026-12-04",
+  "version": "1.0.0"
+ },
+ "format": "bescheidcheck-evaluation-results",
+ "format_version": 1,
+ "records": [
+  {
+   "actual": "Musterbehoerde Teststadt",
+   "actual_normalized": "Musterbehoerde Teststadt",
+   "assessment": {
+    "proposed_outcome": null,
+    "provenance": {},
+    "source": null,
+    "status": "none"
+   },
+   "automatic_outcome": "correct",
+   "component": "extraction",
+   "details": {
+    "actual_absent": false,
+    "attempts": 1,
+    "batch_id": "e2e_live_smoke_20261204c",
+    "binding": {
+     "actual_fingerprint": "ac67571cf4ae92a0cf7b42dee9d1b5215c62bf128ee5c7b68e59cb295fb3336e",
+     "context": {
+      "input_path": null,
+      "input_sha256": "6331bbf603b67add45325f672aa0953080a139fd1ce16efc4c254fb54bdb2316",
+      "truncated": false
+     },
+     "reference_fingerprint": "ac67571cf4ae92a0cf7b42dee9d1b5215c62bf128ee5c7b68e59cb295fb3336e",
+     "rules": {
+      "assessment_rules": null,
+      "field_type": "string",
+      "matching": "exact",
+      "matching_version": 1,
+      "scope": "extraction_only"
+     },
+     "rules_fingerprint": "60a5eacc250da7d29fffdfd17f92d7a7c5d8c935cbb4a73f657b8f7391bbb140"
+    },
+    "excluded_items": null,
+    "failed_attempts": 0,
+    "field_type": "string",
+    "matcher_status": "correct",
+    "matching": "exact",
+    "run_configuration": {
+     "commit": "004394aeeccd069dc9b0718abc66a0c71e439a24",
+     "document_type_source": "production_e2e",
+     "execution_mode": "end_to_end",
+     "experiment": "s6-live-smoke",
+     "input_variant": "original",
+     "max_chars": 20000,
+     "model": "verdigado-think",
+     "production_diff_sha256": "2c942d3df00ed607213be91c7ef6b6fe2339f1d3b536b12fc8602679efef7f73",
+     "prompt_template_sha256": "c0d22658be4e9ca04501106805772f24f6454426aeb3e4f93c34db0e8efd1a0f",
+     "schema_sha256": "09c4685feab18161f8357b65ef9214e67253bc8927bc29bc3f97c143e5619029"
+    },
+    "truncated": false
+   },
+   "document_id": "LIVE-1",
+   "eligibility": "eligible",
+   "error": null,
+   "exclusion_reason": null,
+   "execution_status": "success",
+   "expected": "Musterbehoerde Teststadt",
+   "expected_normalized": "Musterbehoerde Teststadt",
+   "input_ref": {
+    "input_variant": "original",
+    "path": null,
+    "sha256": "6331bbf603b67add45325f672aa0953080a139fd1ce16efc4c254fb54bdb2316"
+   },
+   "outcome": "correct",
+   "outcome_basis": "automatic",
+   "record_id": "extraction/LIVE-1/r1/field=authority",
+   "repetition": 1,
+   "result_ref": {
+    "raw_response": "raw_response.json",
+    "response": "response.json",
+    "run_dir": "runs/e2e_batches/e2e_live_smoke_20261204c/attempts/LIVE-1_r1_a1"
+   },
+   "unit": {
+    "field": "authority"
+   }
+  },
+  {
+   "actual": "15.01.2030 um 10:00 Uhr",
+   "actual_normalized": "15.01.2030 um 10:00 Uhr",
+   "assessment": {
+    "proposed_outcome": null,
+    "provenance": {},
+    "source": null,
+    "status": "none"
+   },
+   "automatic_outcome": null,
+   "component": "extraction",
+   "details": {
+    "actual_absent": false,
+    "assessment_resolution": {
+     "verdict": "no_assessment"
+    },
+    "attempts": 1,
+    "batch_id": "e2e_live_smoke_20261204c",
+    "binding": {
+     "actual_fingerprint": "6c61cbb9bd5475e190b73863e23284cce694b3d993df13e94b22d1c33f2cb01c",
+     "context": {
+      "input_path": null,
+      "input_sha256": "6331bbf603b67add45325f672aa0953080a139fd1ce16efc4c254fb54bdb2316",
+      "truncated": false
+     },
+     "reference_fingerprint": "964ea60f53d38b10bba229016693f92267233b2a1b56ca07320e8161c2756bbc",
+     "rules": {
+      "assessment_rules": null,
+      "field_type": "string",
+      "matching": "free_text",
+      "matching_version": 1,
+      "scope": "extraction_only"
+     },
+     "rules_fingerprint": "4bde4aea69389d89437c28689bf9afdc9e45e8d7efc8ed4f5485c3cab8c42d23"
+    },
+    "excluded_items": null,
+    "failed_attempts": 0,
+    "field_type": "string",
+    "matcher_status": "unreviewed",
+    "matching": "free_text",
+    "run_configuration": {
+     "commit": "004394aeeccd069dc9b0718abc66a0c71e439a24",
+     "document_type_source": "production_e2e",
+     "execution_mode": "end_to_end",
+     "experiment": "s6-live-smoke",
+     "input_variant": "original",
+     "max_chars": 20000,
+     "model": "verdigado-think",
+     "production_diff_sha256": "2c942d3df00ed607213be91c7ef6b6fe2339f1d3b536b12fc8602679efef7f73",
+     "prompt_template_sha256": "c0d22658be4e9ca04501106805772f24f6454426aeb3e4f93c34db0e8efd1a0f",
+     "schema_sha256": "09c4685feab18161f8357b65ef9214e67253bc8927bc29bc3f97c143e5619029"
+    },
+    "truncated": false,
+    "value_key": [
+     "LIVE-1",
+     "appointment",
+     "\"15.01.2030 um 10:00 Uhr\""
+    ]
+   },
+   "document_id": "LIVE-1",
+   "eligibility": "eligible",
+   "error": null,
+   "exclusion_reason": null,
+   "execution_status": "success",
+   "expected": "15.01.2030 10:00",
+   "expected_normalized": "15.01.2030 10:00",
+   "input_ref": {
+    "input_variant": "original",
+    "path": null,
+    "sha256": "6331bbf603b67add45325f672aa0953080a139fd1ce16efc4c254fb54bdb2316"
+   },
+   "outcome": null,
+   "outcome_basis": "unresolved",
+   "record_id": "extraction/LIVE-1/r1/field=appointment",
+   "repetition": 1,
+   "result_ref": {
+    "raw_response": "raw_response.json",
+    "response": "response.json",
+    "run_dir": "runs/e2e_batches/e2e_live_smoke_20261204c/attempts/LIVE-1_r1_a1"
+   },
+   "unit": {
+    "field": "appointment"
+   }
+  }
+ ],
+ "run_id": "extraction-f2cc509433b7",
+ "sources": {
+  "batches": [
+   "e2e_live_smoke_20261204c"
+  ],
+  "experiment": null
+ }
+}

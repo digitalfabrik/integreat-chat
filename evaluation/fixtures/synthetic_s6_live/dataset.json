@@ -1,0 +1,60 @@
+{
+ "format": "bescheidcheck-evaluation-dataset",
+ "format_version": 1,
+ "dataset_id": "synthetic_s6_live",
+ "version": "1.0.0",
+ "reference_version": "2026-12-04",
+ "description": "One invented letter for the S6 live end-to-end smoke test. No real person, authority or case.",
+ "files": {
+  "manifest": "manifest.csv",
+  "source_documents": "sources",
+  "references": "references",
+  "approval_queue": "approvals.csv"
+ },
+ "manifest_columns": {
+  "document_id": "id",
+  "filename": "file"
+ },
+ "approval": {
+  "id_column": "id",
+  "status_column": "state",
+  "approved_status": "approved",
+  "type_column": "type"
+ },
+ "labels": {
+  "unsupported": "unsupported",
+  "supported": [
+   "ladung-anhörung"
+  ]
+ },
+ "fields": {
+  "authority": {
+   "type": "string",
+   "matching": "exact"
+  },
+  "appointment": {
+   "type": "string",
+   "matching": "free_text"
+  }
+ },
+ "text_inputs": {
+  "transcript": {
+   "folder": "transcripts",
+   "kind": "manual_transcription",
+   "independent_ground_truth": true,
+   "page_marker": "=== PAGE n ==="
+  }
+ },
+ "components": {
+  "end_to_end": {},
+  "ocr": {
+   "text_reference": "transcript"
+  },
+  "classifier": {
+   "text_input": "transcript"
+  },
+  "extractor": {
+   "text_input": "transcript"
+  }
+ }
+}

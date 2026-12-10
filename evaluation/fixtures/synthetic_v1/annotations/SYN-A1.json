@@ -1,0 +1,16 @@
+{
+  "document_id": "SYN-A1",
+  "filename": "SYN-A1.pdf",
+  "classification": {
+    "type": "reminder"
+  },
+  "extracted_data": {
+    "sender": "Stadtwerke Musterstadt",
+    "subject": "Zahlungserinnerung",
+    "items": [
+      "Rechnung 1"
+    ],
+    "reply_required": true,
+    "due_date": "2030-01-15"
+  }
+}

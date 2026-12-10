@@ -1,0 +1,14 @@
+{
+ "document_id": "SYN-A1",
+ "page_no": 1,
+ "page_text": "Synthetic leter SYN-A1. Invented text only!",
+ "paragraphs": [
+  {
+   "id": "p",
+   "text": "Synthetic leter SYN-A1. Invented text only!"
+  }
+ ],
+ "fallback_html": false,
+ "duration_s": 2.0,
+ "status": "success"
+}

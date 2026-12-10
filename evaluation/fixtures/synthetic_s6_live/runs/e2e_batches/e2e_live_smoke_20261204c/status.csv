@@ -1,0 +1,2 @@
+document_id,experiment,repetition,status,run_dir,error,attempt,transport,started_at,finished_at,duration_s,processing,classification_outcome
+LIVE-1,s6-live-smoke,1,success,runs/e2e_batches/e2e_live_smoke_20261204c/attempts/LIVE-1_r1_a1,,1,,2026-12-04T19:27:58.880591+00:00,2026-12-04T19:29:34.172464+00:00,95.289,completed,prediction

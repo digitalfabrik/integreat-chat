@@ -1,0 +1,19 @@
+{
+  "document_id": "SYN-A3",
+  "filename": "SYN-A3.pdf",
+  "classification": {
+    "type": "other"
+  },
+  "extracted_data": {
+    "sender": null,
+    "subject": null,
+    "items": [],
+    "reply_required": false,
+    "due_date": null
+  },
+  "scoring_exclusions": {
+    "not_evaluated": {
+      "subject": "heading cut off in the synthetic scan (undeterminable, not absent)"
+    }
+  }
+}

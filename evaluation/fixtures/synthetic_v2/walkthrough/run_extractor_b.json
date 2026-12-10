@@ -1,0 +1,15 @@
+{
+ "dataset": "evaluation/datasets/walkthrough_v2",
+ "retry": {
+  "unsent_backoff_s": 0
+ },
+ "purpose": "synthetic_v2 walkthrough (offline script)",
+ "component": "extractor",
+ "model": {
+  "name": "offline-b"
+ },
+ "output": {
+  "execution_id": "ext_b"
+ },
+ "label": "extractor, configuration B"
+}
