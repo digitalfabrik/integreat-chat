@@ -1,0 +1,185 @@
+{
+  "execution_id": "e2e_live_smoke_20261204b",
+  "created_at": "2026-12-04T19:26:59.868244+00:00",
+  "format": "bescheidcheck-evaluation-execution",
+  "format_version": 1,
+  "component": "end_to_end",
+  "execution_mode": "end_to_end",
+  "label": "s6-live-smoke",
+  "purpose": "S6 minimal live end-to-end smoke test: one invented document through the production view, real OCR and the configured model service",
+  "configuration": {
+    "component": "end_to_end",
+    "cohort": null,
+    "documents": null,
+    "input": {
+      "variant": "original"
+    },
+    "model": {
+      "name": null,
+      "parameters": {}
+    },
+    "document_type_source": null,
+    "component_configuration": {
+      "region": "region-slug-1",
+      "language": "de"
+    },
+    "repetitions": 1,
+    "retry": {
+      "max_unsent_retries": 1,
+      "unsent_backoff_s": 10,
+      "max_response_retries": 0,
+      "max_slot_seconds": 900,
+      "max_run_seconds": 1200
+    },
+    "preflight": true,
+    "label": "s6-live-smoke",
+    "purpose": "S6 minimal live end-to-end smoke test: one invented document through the production view, real OCR and the configured model service"
+  },
+  "dataset": {
+    "path": "evaluation/fixtures/synthetic_s6_live",
+    "dataset_id": "synthetic_s6_live",
+    "version": "1.0.0",
+    "reference_version": "2026-12-04",
+    "dataset_fingerprint": "5fc6016023864fe814069a63676621b7d4e47a6b84e24516061f2fbef3fa60a7",
+    "reference_fingerprint": "d1c782466e2a57207fa17fac244af8820ca71e24282f022cd413002b07292dd2"
+  },
+  "cohort": null,
+  "input": {
+    "variant": "original",
+    "kind": "source_document",
+    "modified_input": false,
+    "note": null
+  },
+  "input_variant": "original",
+  "model": {
+    "name": "verdigado-think",
+    "parameters": {
+      "temperature": 0
+    },
+    "requested": {
+      "name": null,
+      "parameters": {}
+    }
+  },
+  "repetitions": 1,
+  "retry_policy": {
+    "max_unsent_retries": 1,
+    "unsent_backoff_s": 10,
+    "max_response_retries": 0,
+    "max_slot_seconds": 900,
+    "max_run_seconds": 1200
+  },
+  "documents": [
+    {
+      "document_id": "LIVE-1",
+      "filename": "LIVE-1.pdf",
+      "reference_type": "ladung-anhörung",
+      "group": "supported",
+      "upload_name": "LIVE-1.pdf",
+      "input_path": "sources/LIVE-1.pdf",
+      "input_sha256": "1488598fda874fd0c4159cafd90ba0572223062b741f8a2c90ef4d0b342cdff7",
+      "input_bytes": 825,
+      "source_sha256": "1488598fda874fd0c4159cafd90ba0572223062b741f8a2c90ef4d0b342cdff7",
+      "modified_input": false,
+      "expected_gate": {
+        "accepted": true,
+        "reasons": [],
+        "basis": "static check of the production limits; the view decides"
+      },
+      "input_total_pages": 1,
+      "expected_pages_processed": 1,
+      "pages_beyond_limit": 0,
+      "truncated": null
+    }
+  ],
+  "skipped": [],
+  "planned_slots": 1,
+  "fingerprint": {
+    "execution_mode": "end_to_end",
+    "model": "verdigado-think",
+    "temperature": 0,
+    "llm_timeout_s": 300,
+    "max_chars": 20000,
+    "prompt_template_sha256": "1e2c9947222973de5c9791ef3fa03f477f189bc021b05a517998a6ec3a346499",
+    "extraction_prompt_template_sha256": "c0d22658be4e9ca04501106805772f24f6454426aeb3e4f93c34db0e8efd1a0f",
+    "schema_sha256": "09c4685feab18161f8357b65ef9214e67253bc8927bc29bc3f97c143e5619029",
+    "allowed_types_sha256": "8c08f05cc1f5b09f2032379ae0aef07cddc746c77f1569aedb8eb3077aa112eb",
+    "limits": {
+      "BESCHEID_MAX_PDF_PAGES": 10,
+      "BESCHEID_MAX_IMAGES": 10,
+      "BESCHEID_MAX_UPLOAD_BYTES": 52428800,
+      "BESCHEID_PAGE_ORDERING": "off"
+    },
+    "upload_gate": {
+      "allowed_image_exts": [
+        ".png",
+        ".jpg",
+        ".jpeg",
+        ".heic"
+      ],
+      "allowed_pdf_ext": ".pdf"
+    },
+    "bescheid_ocr_settings": {
+      "lang": "de",
+      "scale": 2.0,
+      "backend": "torch",
+      "text_score": 0.5,
+      "rapidocr_params": {}
+    },
+    "code_sha256": {
+      "integreat_chat/bescheidcheck/views.py": "5044ec7f455d00d64a65d58ec447e1188a6dcebb060b4b0f7adb36e6dcc3834a",
+      "integreat_chat/bescheidcheck/urls.py": "6bc9bf8a144c9c593fa5e02b2f09a04951a50ceea7a7cde866107ed20cf41fd1",
+      "integreat_chat/bescheidcheck/services/ocr.py": "4bb7bd7d28cbfee814c2bb2eb0e46dd2e87657d2e56e9cc3e6abe2acbd7f7b4e",
+      "integreat_chat/bescheidcheck/services/classification.py": "062a5ed9dd41db275c4ab4f90d0ca6ab837818ae6b986861217caaae03d7c8dd",
+      "integreat_chat/bescheidcheck/services/extraction.py": "47ff82ab9de3179489355a7b5fd72c1c52945c35884d7688d0e3f5bdc9af1c28",
+      "integreat_chat/bescheidcheck/services/taxonomy.py": "abce3387440812d78af5654c24333334742d6e72c0412ebe7d6dec26703c67e1",
+      "integreat_chat/bescheidcheck/services/translation.py": "fa3cb1a0c6ff1cc8cdbdb322fd5aac210a269f06cc57f2f2cce16fb9bb0a1919",
+      "integreat_chat/bescheidcheck/services/page_order.py": "d1aa0e64166cda68f0f2170926e2cd4cb80fe02315a002b23d9a65ba361dc18e",
+      "integreat_chat/bescheidcheck/services/explanation.py": "987e7fbe4d97fe01c738a918c0c3d7cab3397eb8e5ad8f74e3bb0b3fc936f7b0",
+      "integreat_chat/bescheidcheck/services/counselor.py": "8e392e494c7e57556f60a9a800131468814f72859b499d78b84e209964cf20bd",
+      "integreat_chat/bescheidcheck/services/sanitizer.py": "30bba889f61caa4a6d098dfd6a394653a728b310d1f502d7954bee64e88fa5a7",
+      "integreat_chat/bescheidcheck/static/prompts.py": "a7a98906d664d440aa75816da4d886c16b099363a3892765d593950ca29e6c63",
+      "integreat_chat/chatanswers/services/llmapi.py": "e4dcbe9fa4e883ec3bc3a4feba1ca754ff1078489869791bc4faefbd0a218349",
+      "integreat_chat/core/settings.py": "bb3d07f61bbf04672b18001ae4a7a682e387923c012f26aa29989429f95603d9"
+    },
+    "region": "region-slug-1",
+    "region_configured": true,
+    "language": "de",
+    "language_supported": true,
+    "config_file_note": "integreat-chat.ini is not hashed or copied because it contains credentials",
+    "commit": "004394aeeccd069dc9b0718abc66a0c71e439a24",
+    "production_code_dirty": true,
+    "production_diff_sha256": "2c942d3df00ed607213be91c7ef6b6fe2339f1d3b536b12fc8602679efef7f73",
+    "input": {
+      "variant": "original",
+      "modified_input": false
+    }
+  },
+  "code_version": {
+    "evaluation_code_sha256": {
+      "eval_runner.py": "60f1d23409cd844a47e4a34e29c3edc1dd07cf55d2c5156e6efd05eaa225a923",
+      "eval_llm_trace.py": "f6bed622c06ef692d0f702d16576bde08bd55f7bdadfc3004164855e0e528f5c",
+      "eval_e2e.py": "86d2ca70823ae55810b035957ef47052ab2ac770c7a462a8684d09ac20ebb3f1",
+      "run_classifier_batch.py": "8fb1820d3076ad1121672bd43bdd1ac67702216e2746654a8af8e23dfc589cce",
+      "run_extractor.py": "84007d50a0103dcc7512c72c815992f2a444d969429ff6f117a75160d3f4cb07",
+      "run_ocr_batch.py": "8e1267cc447af329d760d267fc658a8f7a14f57fc3422a331202d2bf9d4746e2",
+      "dataset_spec.py": "53cd343d3c9cd13a222f52973256664c60f6f92d21100895499740f5db849730"
+    },
+    "commit": "004394aeeccd069dc9b0718abc66a0c71e439a24",
+    "production_code_dirty": true,
+    "production_diff_sha256": "2c942d3df00ed607213be91c7ef6b6fe2339f1d3b536b12fc8602679efef7f73"
+  },
+  "runtime": {
+    "python": "3.13.15",
+    "platform": "Linux-6.14.0-37-generic-x86_64-with-glibc2.39",
+    "libraries": {
+      "Django": "6.1.1",
+      "aiohttp": "3.14.3",
+      "pypdf": "6.18.0"
+    }
+  },
+  "input_manifest_sha256": "b0358cde241fa80e4baed03510ba1dd826ac0eec55dce6f32cae1c56accaa6c9",
+  "execution_fingerprint": "dc84771eed4e316284a46baaf2bcad92e6d098f7d82105020ed2f7536c639a90",
+  "batch_id": "e2e_live_smoke_20261204b",
+  "dataset_root": "evaluation/fixtures/synthetic_s6_live"
+}

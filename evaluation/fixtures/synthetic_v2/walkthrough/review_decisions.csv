@@ -1,0 +1,3 @@
+item_id,action,assessment_id,outcome,reviewer,reviewer_role,date,rationale
+Q-aa834425244e,decide,,correct,synthetic-reviewer,dataset owner,2026-12-06,same meaning as the reference topic
+Q-e07761eae4b5,,,,,,,

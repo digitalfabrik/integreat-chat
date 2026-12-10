@@ -1,0 +1,190 @@
+{
+ "format": "bescheidcheck-evaluation-offline-script",
+ "format_version": 1,
+ "description": "Scripted replies for the synthetic_v2 walkthrough. Configuration A = model 'offline-a', configuration B = model 'offline-b'. Invented content.",
+ "llm": [
+  {
+   "purpose": "classification",
+   "contains": "Az. MB-105",
+   "model": "offline-a",
+   "times": 1,
+   "error": {
+    "kind": "http_error",
+    "status": 500
+   }
+  },
+  {
+   "purpose": "classification",
+   "contains": "Az. MB-101",
+   "reply": {
+    "type": "einstellungsbescheid",
+    "confidence": 0.9,
+    "reason": "synthetic"
+   }
+  },
+  {
+   "purpose": "classification",
+   "contains": "Az. MB-102",
+   "reply": {
+    "type": "einstellungsbescheid",
+    "confidence": 0.9,
+    "reason": "synthetic"
+   }
+  },
+  {
+   "purpose": "classification",
+   "contains": "Az. MB-103",
+   "reply": {
+    "type": "unsupported",
+    "confidence": 0.9,
+    "reason": "synthetic"
+   }
+  },
+  {
+   "purpose": "classification",
+   "contains": "Az. MB-105",
+   "reply": {
+    "type": "einstellungsbescheid",
+    "confidence": 0.9,
+    "reason": "synthetic"
+   }
+  },
+  {
+   "purpose": "extraction",
+   "contains": "Az. MB-105",
+   "model": "offline-a",
+   "times": 1,
+   "error": {
+    "kind": "timeout"
+   }
+  },
+  {
+   "purpose": "extraction",
+   "contains": "Az. MB-105",
+   "model": "offline-b",
+   "error": {
+    "kind": "http_error",
+    "status": 500
+   }
+  },
+  {
+   "purpose": "extraction",
+   "contains": "Az. MB-101",
+   "model": "offline-b",
+   "reply": {
+    "authority": "Musterbehoerde Nord",
+    "topic": "Einstellung des Asylverfahrens",
+    "required_action": null,
+    "requested_documents": [],
+    "deadline_detected": false,
+    "deadline_date": null,
+    "deadline_text": null,
+    "consequences": [],
+    "appointment": null,
+    "legal_procedure": null,
+    "risk_level": "low",
+    "confidence": 0.8
+   }
+  },
+  {
+   "purpose": "extraction",
+   "contains": "Az. MB-102",
+   "model": "offline-b",
+   "reply": {
+    "authority": "Musterbehoerde Nord",
+    "topic": "Asylantrag abgelehnt",
+    "required_action": null,
+    "requested_documents": [
+     "Reisepass",
+     "Geburtsurkunde"
+    ],
+    "deadline_detected": true,
+    "deadline_date": null,
+    "deadline_text": null,
+    "consequences": [],
+    "appointment": null,
+    "legal_procedure": null,
+    "risk_level": "high",
+    "confidence": 0.8
+   }
+  },
+  {
+   "purpose": "extraction",
+   "contains": "Az. MB-101",
+   "reply": {
+    "authority": "Musterbehoerde Nord",
+    "topic": "Einstellung des Asylverfahrens",
+    "required_action": null,
+    "requested_documents": [],
+    "deadline_detected": false,
+    "deadline_date": null,
+    "deadline_text": null,
+    "consequences": [],
+    "appointment": null,
+    "legal_procedure": null,
+    "risk_level": "medium",
+    "confidence": 0.8
+   }
+  },
+  {
+   "purpose": "extraction",
+   "contains": "Az. MB-102",
+   "reply": {
+    "authority": "Musterbehoerde Nord",
+    "topic": "Asylantrag abgelehnt",
+    "required_action": null,
+    "requested_documents": [
+     "Reisepass"
+    ],
+    "deadline_detected": true,
+    "deadline_date": null,
+    "deadline_text": null,
+    "consequences": [],
+    "appointment": null,
+    "legal_procedure": null,
+    "risk_level": "medium",
+    "confidence": 0.8
+   }
+  },
+  {
+   "purpose": "extraction",
+   "contains": "Az. MB-105",
+   "reply": {
+    "authority": "Musterbehoerde Nord",
+    "topic": "Einstellung des Verfahrens",
+    "required_action": null,
+    "requested_documents": [
+     "Personalausweis"
+    ],
+    "deadline_detected": true,
+    "deadline_date": null,
+    "deadline_text": null,
+    "consequences": [],
+    "appointment": null,
+    "legal_procedure": null,
+    "risk_level": "low",
+    "confidence": 0.8
+   }
+  }
+ ],
+ "ocr": [
+  {
+   "contains": "Az. MB-101",
+   "replace": [
+    [
+     "Asylverfahrens",
+     "Asylverfahrns"
+    ]
+   ]
+  },
+  {
+   "contains": "Seite 2 zu Az. MB-102",
+   "replace": [
+    [
+     "Geburtsurkunde",
+     "Geburtsurkunda"
+    ]
+   ]
+  }
+ ]
+}

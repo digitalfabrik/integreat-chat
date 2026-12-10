@@ -1,0 +1,16 @@
+section,component,unit,status,critical,observations,unique_errors
+Classification,classification,document type,incorrect,not assessed,2,2
+Extraction,extraction,field=due_date,extra,yes,1,1
+Extraction,extraction,field=due_date,missing,yes,1,1
+Extraction,extraction,field=items,extra,not assessed,1,1
+Extraction,extraction,field=items,partial,not assessed,1,1
+Extraction,extraction,field=reply_required,incorrect,not assessed,1,1
+Extraction,extraction,field=sender,extra,not assessed,1,1
+Extraction,extraction,field=sender,incorrect,not assessed,1,1
+Extraction without proposals,extraction,field=due_date,extra,yes,1,1
+Extraction without proposals,extraction,field=due_date,missing,yes,1,1
+Extraction without proposals,extraction,field=items,extra,not assessed,1,1
+Extraction without proposals,extraction,field=items,partial,not assessed,1,1
+Extraction without proposals,extraction,field=reply_required,incorrect,not assessed,1,1
+Extraction without proposals,extraction,field=sender,extra,not assessed,1,1
+Extraction without proposals,extraction,field=sender,incorrect,not assessed,1,1

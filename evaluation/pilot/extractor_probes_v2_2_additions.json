@@ -1,0 +1,32 @@
+{
+  "description": "Two additional synthetic probes for Extractor v2.2 (issue #518), run together with the unchanged 15 probes in extractor_probes.json. Texts are invented and contain no personal data. Checks are minimal behavioural expectations, not reference annotations; a probe result is experimental evidence, not a quality metric.",
+  "probes": [
+    {
+      "id": "optional_right_event_deadline",
+      "covers": "v2.2: an optional right with an event-based time limit is a deadline; its stated consequences stay in consequences; the right itself is not a consequence",
+      "type": "unsupported",
+      "text": "Bundesamt für Migration und Flüchtlinge. Mitteilung zum Asylverfahren Ihres Kindes. Für Ihr Kind wurde ein Asylverfahren eingeleitet. Sie können bis zur Zustellung der Entscheidung des Bundesamtes auf die Durchführung des Asylverfahrens für Ihr Kind verzichten, indem Sie eine schriftliche Erklärung abgeben. Bei einem Verzicht wird das Asylverfahren eingestellt. Der Verzicht schließt die Erteilung eines Aufenthaltstitels durch die Ausländerbehörde nicht aus.",
+      "checks": [
+        {"field": "deadline_detected", "op": "is_true"},
+        {"field": "deadline_date", "op": "is_null"},
+        {"field": "deadline_text", "op": "contains", "value": "Zustellung"},
+        {"field": "consequences", "op": "any_item_contains", "value": "eingestellt"},
+        {"field": "consequences", "op": "any_item_contains", "value": "Aufenthaltstitel"},
+        {"field": "consequences", "op": "no_item_contains", "value": "bis zur Zustellung"}
+      ]
+    },
+    {
+      "id": "appointment_with_immediate_notification",
+      "covers": "v2.2: a scheduled appointment plus an independent immediate notification duty and no separate calendar deadline; the appointment date is not the deadline date",
+      "type": "unsupported",
+      "text": "Bundesamt für Migration und Flüchtlinge. Wichtige Mitteilung. Bitte melden Sie sich am 20.05.2027 um 09:00 Uhr persönlich bei der Außenstelle Musterstadt, Musterstraße 5, 12345 Musterstadt, um Ihren Asylantrag zu stellen. Wenn Sie den Asylantrag nicht persönlich zu diesem Termin stellen, gilt Ihr Asylgesuch als zurückgenommen. Können Sie den Termin nicht wahrnehmen, benachrichtigen Sie die Außenstelle unverzüglich.",
+      "checks": [
+        {"field": "appointment", "op": "contains", "value": "20.05.2027"},
+        {"field": "deadline_date", "op": "is_null"},
+        {"field": "deadline_detected", "op": "is_true"},
+        {"field": "deadline_text", "op": "contains", "value": "unverzüglich"},
+        {"field": "consequences", "op": "any_item_contains", "value": "zurückgenommen"}
+      ]
+    }
+  ]
+}

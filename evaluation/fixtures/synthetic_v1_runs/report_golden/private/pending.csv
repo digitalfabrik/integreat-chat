@@ -1,0 +1,3 @@
+section,component,document_id,filename,repetition,unit,expected,actual,state,proposed_outcome,assessment_id,assessment_source
+Extraction,extraction,SYN-A1,SYN-A1.pdf,2,field=items,"[""Rechnung 1""]","[""Rechnung 1"", ""Rechnung 1""]",pending,partial,,proposals.json
+Extraction without proposals,extraction,SYN-A1,SYN-A1.pdf,2,field=items,"[""Rechnung 1""]","[""Rechnung 1"", ""Rechnung 1""]",unresolved,,,

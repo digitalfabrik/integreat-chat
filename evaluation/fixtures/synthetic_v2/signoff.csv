@@ -1,0 +1,6 @@
+key,decision,doctype,checked_by
+MB-101,final,einstellungsbescheid,synthetic
+MB-102,final,ablehnung-einfach,synthetic
+MB-103,final,unsupported,synthetic
+MB-104,final,ablehnung-einfach,synthetic
+MB-105,final,einstellungsbescheid,synthetic

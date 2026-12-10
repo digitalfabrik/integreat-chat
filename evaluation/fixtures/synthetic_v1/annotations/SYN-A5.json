@@ -1,0 +1,16 @@
+{
+  "document_id": "SYN-A5",
+  "filename": "SYN-A5.pdf",
+  "classification": {
+    "type": "invoice"
+  },
+  "extracted_data": {
+    "sender": "Beispiel GmbH",
+    "subject": "Gutschrift",
+    "items": [
+      "Posten D"
+    ],
+    "reply_required": false,
+    "due_date": null
+  }
+}

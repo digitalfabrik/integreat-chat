@@ -1,0 +1,100 @@
+{
+ "format": "bescheidcheck-evaluation-dataset",
+ "format_version": 1,
+ "dataset_id": "synthetic_v2",
+ "version": "1.0.0",
+ "reference_version": "2026-12-06",
+ "description": "Second synthetic dataset (S8): invented letters of an invented authority, independent of E2 and synthetic_v1. No real documents.",
+ "files": {
+  "manifest": "register.csv",
+  "source_documents": "originals",
+  "references": "gold",
+  "approval_queue": "signoff.csv"
+ },
+ "manifest_columns": {
+  "document_id": "key",
+  "filename": "upload"
+ },
+ "approval": {
+  "id_column": "key",
+  "status_column": "decision",
+  "approved_status": "final",
+  "type_column": "doctype",
+  "provenance_columns": [
+   "decision",
+   "checked_by"
+  ]
+ },
+ "labels": {
+  "unsupported": "unsupported",
+  "supported": [
+   "ablehnung-einfach",
+   "einstellungsbescheid"
+  ]
+ },
+ "fields": {
+  "topic": {
+   "type": "string",
+   "matching": "free_text"
+  },
+  "requested_documents": {
+   "type": "list",
+   "matching": "list"
+  },
+  "deadline_detected": {
+   "type": "boolean",
+   "matching": "exact"
+  },
+  "risk_level": {
+   "type": "string",
+   "matching": "exact"
+  }
+ },
+ "text_inputs": {
+  "typed": {
+   "folder": "typed_text",
+   "kind": "manual_transcription",
+   "independent_ground_truth": true,
+   "page_marker": "=== PAGE n ==="
+  }
+ },
+ "classification_references": {
+  "MB-104": {
+   "status": "unresolved",
+   "reason": "two plausible types (synthetic case)"
+  }
+ },
+ "cohorts": {
+  "all": {
+   "description": "Every document.",
+   "exclude": {}
+  },
+  "classifiable": {
+   "description": "Documents with a resolved type.",
+   "exclude": {
+    "MB-104": "classification reference unresolved"
+   }
+  },
+  "letters": {
+   "description": "Letters with an extraction reference.",
+   "exclude": {
+    "MB-103": "advertisement, no extraction reference"
+   }
+  }
+ },
+ "default_cohort": "all",
+ "components": {
+  "classifier": {
+   "text_input": "typed",
+   "cohort": "classifiable"
+  },
+  "extractor": {
+   "text_input": "typed",
+   "cohort": "letters"
+  },
+  "ocr": {
+   "text_reference": "typed"
+  },
+  "end_to_end": {}
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "anomalies": [],
+ "attempts": 1,
+ "classification_outcomes": {
+  "prediction": 1
+ },
+ "coverage": {
+  "completed": 1,
+  "planned": 1,
+  "rate": 1.0
+ },
+ "degraded": {
+  "no explanation in the final response": 1
+ },
+ "durations_s": {
+  "end_to_end_max": 95.289,
+  "end_to_end_median": 95.289,
+  "stages_median": {
+   "classify": 38.73,
+   "extraction": 45.98,
+   "ocr": 9.07,
+   "translate": 0.0
+  }
+ },
+ "execution_id": "e2e_live_smoke_20261204c",
+ "execution_mode": "end_to_end",
+ "extraction_outcomes": {
+  "success": 1
+ },
+ "final_outcomes": {
+  "prediction": 1
+ },
+ "input_variant": "original",
+ "limits": {
+  "documents_beyond_page_limit": 0,
+  "text_truncated_slots": 0,
+  "upload_rejected_slots": 0
+ },
+ "llm_requests": 2,
+ "llm_requests_by_purpose": {
+  "classification": 1,
+  "extraction": 1
+ },
+ "modified_input": false,
+ "not_observable": [
+  "OCR confidence and layout analysis internals",
+  "translation model output before sanitising",
+  "explanation page source (only presence)"
+ ],
+ "planned_slots": 1,
+ "processing": {
+  "completed": 1
+ },
+ "production_rejections": [],
+ "quality": "see the classification (effective view = final response) and extraction envelopes of this run",
+ "run_complete": true,
+ "run_states": {
+  "done": 1
+ },
+ "slots_run": 1,
+ "technical_failures": []
+}
