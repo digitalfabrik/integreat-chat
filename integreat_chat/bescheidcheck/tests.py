@@ -1437,6 +1437,9 @@ class AnalyzeEndpointTest(TestCase):
             # hold back the event stream.
             self.assertEqual(res["Cache-Control"], "no-cache, no-transform")
             self.assertEqual(res["X-Accel-Buffering"], "no")
+            # "Connection" is a hop-by-hop header: a WSGI application must
+            # not set it (PEP 3333); the server manages the connection.
+            self.assertNotIn("Connection", res)
             # Consume (executes) the generator.
             _drain_sse_response(res)
 
@@ -3350,3 +3353,313 @@ class BescheidTaxonomyTest(TestCase):
         for key in (*SUPPORTED_BESCHEID_TYPES, "asyl_unzulaessig", "unknown_document"):
             with self.subTest(key=key):
                 self.assertIsNone(get_taxonomy_entry(key))
+
+
+class ExtractionPromptRulesTest(unittest.TestCase):
+    """
+    Issue #518 (Extractor v2, P1-P5): the extraction prompt and schema.
+
+    These tests check that the instructions are present, consistent and
+    well-formed. They do not show that the model follows them; that needs
+    the experimental B1 verification.
+    """
+
+    def _prompt(self) -> str:
+        from .static.prompts import Prompts
+
+        return Prompts.BESCHEID_EXTRACTION
+
+    def test_prompt_formats_with_all_placeholders(self):
+        text = self._prompt().format(
+            bescheid_type="ladung-anhörung",
+            taxonomy_context="[]",
+            document_text="Dokumenttext",
+        )
+
+        self.assertIn("Classified document type: ladung-anhörung", text)
+        self.assertTrue(text.endswith("Document:\nDokumenttext"))
+        self.assertNotIn("{", text.replace("[]", ""))
+
+    def test_existing_general_rules_are_kept(self):
+        prompt = self._prompt()
+
+        for rule in (
+            "Extract only information that is explicitly supported by the document.",
+            "Do not guess, invent, or complete missing facts.",
+            "Use null for missing scalar values.",
+            "Use [] for missing list values.",
+            "The action may be optional: a right the recipient may exercise",
+            (
+                "A duration of a prohibition, a benefit period, a document validity "
+                "period, or an appointment date alone does not count as an action "
+                "deadline."
+            ),
+            "Keep relative deadlines as written, without calculating a date.",
+            "Return null when deadline_detected is false.",
+            "A statutory citation alone is insufficient",
+            (
+                "Do not copy or derive deadlines, actions, legal facts, consequences, "
+                "or risk levels from taxonomy context."
+            ),
+        ):
+            with self.subTest(rule=rule):
+                self.assertIn(rule, prompt)
+
+    def test_leaflet_instruction_is_unchanged(self):
+        self.assertIn(
+            "Do not turn general information, such as an information leaflet "
+            "describing what may apply to people in a similar situation, into "
+            "a personal outcome for the recipient.",
+            self._prompt(),
+        )
+
+    def test_conditions_and_form_option_rules(self):
+        prompt = self._prompt()
+
+        self.assertIn("Keep every material condition, exception, limitation", prompt)
+        self.assertIn(
+            "Never present a conditional obligation or a possible consequence "
+            "as an unconditional fact",
+            prompt,
+        )
+        # Checkbox states are used only where the input marks them.
+        self.assertIn("if the document text explicitly marks options", prompt)
+        self.assertIn("do not guess which option", prompt)
+        # v2.1: only the option's own content is excluded.
+        self.assertIn("belong only to a not-selected option", prompt)
+        self.assertIn("states its own condition of applicability", prompt)
+        self.assertIn("Text outside the options also applies.", prompt)
+        self.assertNotIn("only from selected options", prompt)
+
+    def test_deadline_rules_keep_appointment_linked_deadlines(self):
+        prompt = self._prompt()
+
+        self.assertIn("'unverzüglich', 'sofort' or 'umgehend'", prompt)
+        self.assertIn(
+            "A date counts when the document explicitly requires a separate "
+            "action to be completed by that date, even if it is also the date "
+            "of an appointment",
+            prompt,
+        )
+        # v2.1: attending the appointment is not itself a deadline, but there
+        # is still no unconditional ban on appointment dates as deadline dates.
+        self.assertIn(
+            "Attending an appointment, or doing something at the appointment "
+            "itself",
+            prompt,
+        )
+        # v2.2: the deadline_date rule is self-contained, because the model
+        # writes deadline_date before deadline_text (keys arrive sorted).
+        self.assertIn(
+            "Appearing at the appointment, making or filing an application "
+            "in person there, and a consequence of not appearing or not acting "
+            "there do not make the appointment date a deadline date",
+            prompt,
+        )
+        self.assertIn("independently of attending", prompt)
+        self.assertNotIn("Never use the date of an appointment", prompt)
+        self.assertIn("notifying the authority 'unverzüglich'", prompt)
+        self.assertIn("has no calendar date", prompt)
+
+    def test_completed_events_and_appointments(self):
+        prompt = self._prompt()
+
+        self.assertIn("not by comparing dates with today's date", prompt)
+        self.assertIn("A future or follow-up appointment mentioned in the record", prompt)
+        self.assertIn("will be scheduled later, is not an appointment", prompt)
+        self.assertIn("Obligations that remain applicable after a completed event", prompt)
+
+    def test_consequence_rules(self):
+        prompt = self._prompt()
+
+        self.assertIn("check each point of the operative part (Tenor)", prompt)
+        self.assertIn("do not split a consequence from its condition", prompt)
+        self.assertIn("Do not add outcomes the document does not state", prompt)
+
+    def test_legal_procedure_prompt_and_schema_are_consistent(self):
+        from .services.extraction import _EXTRACTION_SCHEMA
+
+        prompt = self._prompt()
+        description = _EXTRACTION_SCHEMA["schema"]["properties"]["legal_procedure"][
+            "description"
+        ]
+
+        for phrase in (
+            "separated by '; '",
+            "material conditions",
+            "hypothetical future",
+            "the application type",
+            "Preserve the document's wording.",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, prompt)
+                self.assertIn(phrase, description)
+
+    def test_output_schema_structure_is_unchanged(self):
+        from .services.extraction import _EXTRACTION_SCHEMA
+
+        schema = _EXTRACTION_SCHEMA["schema"]
+        expected_types = {
+            "authority": ["string", "null"],
+            "topic": ["string", "null"],
+            "required_action": ["string", "null"],
+            "requested_documents": "array",
+            "deadline_detected": "boolean",
+            "deadline_date": ["string", "null"],
+            "deadline_text": ["string", "null"],
+            "consequences": "array",
+            "appointment": ["string", "null"],
+            "legal_procedure": ["string", "null"],
+            "risk_level": ["string", "null"],
+            "confidence": "number",
+        }
+
+        self.assertEqual(
+            {k: v["type"] for k, v in schema["properties"].items()}, expected_types
+        )
+        self.assertEqual(schema["required"], list(expected_types))
+        self.assertEqual(
+            schema["properties"]["risk_level"]["enum"], ["low", "medium", "high", None]
+        )
+
+    def test_consequence_rules_v2_2(self):
+        prompt = self._prompt()
+
+        self.assertIn("only to explain the legal framework", prompt)
+        self.assertIn("A right the recipient may exercise", prompt)
+        self.assertIn("is not itself a consequence", prompt)
+        # The right is excluded from consequences, but not its deadline and
+        # not the consequences of exercising it.
+        self.assertIn("belongs, with its time limit, in the deadline fields", prompt)
+        self.assertIn(
+            "stated consequences of exercising or not exercising it are "
+            "consequences and must be included with their conditions",
+            prompt,
+        )
+        self.assertNotIn("include only the stated consequences of exercising", prompt)
+        self.assertIn("current legal status of the recipient's case", prompt)
+        self.assertIn("cannot currently be regarded as validly filed", prompt)
+        self.assertIn("including the reasoning and notes ('Hinweis')", prompt)
+
+    def test_optional_right_deadlines_in_prompt_and_schema(self):
+        from .services.extraction import _EXTRACTION_SCHEMA
+
+        prompt = self._prompt()
+        properties = _EXTRACTION_SCHEMA["schema"]["properties"]
+
+        self.assertIn("'bis zur Zustellung der Entscheidung'", prompt)
+        self.assertIn("has a deadline for exercising it", prompt)
+        self.assertIn("For an optional right, give the right, its time limit", prompt)
+        self.assertIn(
+            "optional right that may be exercised until a stated date or event",
+            properties["deadline_detected"]["description"],
+        )
+        self.assertEqual(properties["deadline_detected"]["type"], "boolean")
+
+    def test_deadline_date_schema_excludes_appointment_dates(self):
+        from .services.extraction import _EXTRACTION_SCHEMA
+
+        description = _EXTRACTION_SCHEMA["schema"]["properties"]["deadline_date"][
+            "description"
+        ]
+
+        self.assertIn("explicitly set as the time limit for a separate action", description)
+        self.assertIn("Not the date of an appointment", description)
+        self.assertIn("event-based deadlines", description)
+
+    def test_court_judgement_is_not_a_procedure(self):
+        from .services.extraction import _EXTRACTION_SCHEMA
+
+        prompt = self._prompt()
+        description = _EXTRACTION_SCHEMA["schema"]["properties"]["legal_procedure"][
+            "description"
+        ]
+
+        self.assertIn("A court judgement or another decision on which", prompt)
+        self.assertIn("nor is a court judgement", description)
+
+    def test_legal_procedure_title_and_multiple_procedures(self):
+        from .services.extraction import _EXTRACTION_SCHEMA
+
+        prompt = self._prompt()
+        description = _EXTRACTION_SCHEMA["schema"]["properties"]["legal_procedure"][
+            "description"
+        ]
+
+        self.assertIn("notice type of the document itself", prompt)
+        self.assertIn("notice type is not a procedure", description)
+        self.assertIn("return each with its subject", prompt)
+        self.assertIn("each returned with their subject", description)
+        # The v2 rule for the application named in the document is kept.
+        self.assertIn("this may be the application on which the decision", prompt)
+
+    def test_scalar_text_fields_are_plain_text_in_prompt_and_schema(self):
+        from .services.extraction import _EXTRACTION_SCHEMA
+
+        prompt = self._prompt()
+        properties = _EXTRACTION_SCHEMA["schema"]["properties"]
+
+        self.assertIn(
+            "requested_documents and consequences are the only lists", prompt
+        )
+        self.assertIn("never a JSON list, a JSON object or a fragment", prompt)
+        for field in ("required_action", "deadline_text", "appointment"):
+            with self.subTest(field=field):
+                description = properties[field]["description"]
+                self.assertIn("not a JSON list or object", description)
+                self.assertIn("'; '", description)
+                self.assertEqual(properties[field]["type"], ["string", "null"])
+
+
+class ExtractionResponseTraceTest(unittest.TestCase):
+    """
+    Issue #518 (NEW-V2-1): trace of scalar values from the raw LLM reply.
+
+    Parsing and normalisation must keep string values as the model wrote
+    them (apart from surrounding whitespace), so a malformed value in a
+    stored response is the model's own output. They must neither create
+    fragments nor hide malformed values.
+    """
+
+    def _parse(self, content: str) -> dict:
+        from integreat_chat.chatanswers.services.llmapi import LlmResponse
+
+        from .services.extraction import _normalize_extracted_data
+
+        raw = {"choices": [{"message": {"content": content}}]}
+        return _normalize_extracted_data(LlmResponse(raw).as_dict(), "ladung-anhörung")
+
+    def test_scalar_strings_are_passed_through_verbatim(self):
+        values = {
+            "required_action": ", [alle erforderlichen Angaben zu machen]",
+            "appointment": ":{",
+            "deadline_text": '["Anhörung am 12.03.2027", "unverzüglich nachweisen"]',
+            "legal_procedure": "Asylverfahren; Klage",
+        }
+        content = json.dumps(
+            {
+                **values,
+                "authority": "  Bundesamt  ",
+                "requested_documents": ["Pass", " "],
+                "consequences": ["Antrag gilt als zurückgenommen, wenn ..."],
+                "deadline_detected": True,
+            }
+        )
+
+        result = self._parse(content)
+
+        for field, value in values.items():
+            with self.subTest(field=field):
+                self.assertEqual(result[field], value)
+        self.assertEqual(result["authority"], "Bundesamt")
+        self.assertEqual(result["requested_documents"], ["Pass"])
+        self.assertEqual(
+            result["consequences"], ["Antrag gilt als zurückgenommen, wenn ..."]
+        )
+
+    def test_invalid_json_is_not_repaired(self):
+        from integreat_chat.chatanswers.services.llmapi import LlmResponse
+
+        raw = {"choices": [{"message": {"content": '{"required_action": ", ['}}]}
+        with self.assertLogs("integreat_chat.chatanswers.services.llmapi", "ERROR"):
+            self.assertEqual(LlmResponse(raw).as_dict(), {})
