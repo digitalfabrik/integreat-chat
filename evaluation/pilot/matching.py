@@ -61,7 +61,7 @@ def normalize(field, value, kinds=DEFAULT_KINDS):
         if field in kinds.dates:
             for pattern in ("%Y-%m-%d", "%d.%m.%Y", "%d/%m/%Y"):
                 try:
-                    return datetime.strptime(value, pattern).date().isoformat()  # noqa: DTZ007 - date only
+                    return datetime.strptime(value, pattern).date().isoformat()
                 except ValueError:
                     pass
     return value
