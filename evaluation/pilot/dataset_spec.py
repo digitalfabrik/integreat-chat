@@ -558,7 +558,7 @@ def _value_error(spec: dict, value: object) -> str | None:
     if kind == "date":
         for pattern in DATE_FORMATS:
             try:
-                datetime.strptime(value, pattern)  # noqa: DTZ007 - date only
+                datetime.strptime(value, pattern)
                 return None
             except ValueError:
                 pass
