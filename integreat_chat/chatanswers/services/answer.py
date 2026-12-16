@@ -18,7 +18,7 @@ from integreat_chat.translate.services.language import LanguageService
 from ..static.messages import Messages
 from ..static.prompts import Prompts
 from ..utils.rag_request import RagRequest
-from ..utils.rag_response import RagResponse
+from ..utils.rag_response import RagResponse, ResponseType
 from .llmapi import LlmApiClient, LlmMessage, LlmPrompt, LlmResponse
 
 LOGGER = logging.getLogger("django")
@@ -135,6 +135,7 @@ class AnswerService:
         if request_human and settings.INTEGREAT_REGIONS[self.region]["human_counseling"]:
             automatic_answer = False
             message = Messages.TALK_TO_HUMAN
+            response_type = ResponseType.HUMAN
         else:
             if accept_message:
                 # When the caller fixed a specific search term (e.g. a
@@ -154,6 +155,7 @@ class AnswerService:
                     )
                 return False
             message = Messages.NOT_QUESTION
+            response_type = ResponseType.NO_QUESTION
             LOGGER.debug("Message does not require response.")
         return RagResponse(
             [],
@@ -162,6 +164,7 @@ class AnswerService:
                 "en", self.language, message, session=session
             ),
             automatic_answer,
+            response_type,
         )
 
     async def get_documents(self, session: aiohttp.ClientSession) -> list:
@@ -273,6 +276,7 @@ class AnswerService:
                 await language_service.translate_message(
                     "en", self.language, answer, session=session
                 ),
+                response_type=ResponseType.NO_CONTENT,
             )
 
     def format_rag_prompt(self, documents: list) -> str:
