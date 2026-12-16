@@ -52,6 +52,50 @@ class DecodeByteTokensTest(unittest.TestCase):
         self.assertEqual(self.decode("no tokens at all"), "no tokens at all")
 
 
+class RagResponseTypeTest(unittest.IsolatedAsyncioTestCase):
+    """
+    The rendered answer must be wrapped in a div whose ``title`` attribute
+    indicates the kind of response, including the citation list.
+    """
+
+    def make_request(self) -> mock.Mock:
+        request = mock.Mock()
+        request.gui_language = "en"
+        request.last_message.use_language = "en"
+        return request
+
+    async def test_default_type_is_answer(self):
+        from integreat_chat.chatanswers.utils.rag_response import RagResponse
+
+        document = mock.Mock(
+            include_in_answer=True, chunk_source_path="/p", title="Page"
+        )
+        response = RagResponse([document], self.make_request(), "Hi")
+        self.assertEqual(
+            await response.render(),
+            "<div title=\"answer\">Hi\n<ul><li><a href='/p'>Page</a></li></ul></div>",
+        )
+
+    async def test_explicit_types(self):
+        from integreat_chat.chatanswers.utils.rag_response import (
+            RagResponse,
+            ResponseType,
+        )
+
+        for response_type, value in (
+            (ResponseType.NO_CONTENT, "no-content"),
+            (ResponseType.NO_QUESTION, "no-question"),
+            (ResponseType.HUMAN, "human"),
+        ):
+            with self.subTest(value):
+                response = RagResponse(
+                    [], self.make_request(), "Hi", response_type=response_type
+                )
+                self.assertEqual(
+                    await response.render(), f'<div title="{value}">Hi</div>'
+                )
+
+
 class LlmClientErrorViewContractTest(TestCase):
     """
     When the LLM server errors, the chat endpoint must degrade

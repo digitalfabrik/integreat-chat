@@ -2,11 +2,25 @@
 RAG response
 """
 
+from enum import StrEnum
+
 import aiohttp
 
 from integreat_chat.search.utils.search_response import Document
 
 from .rag_request import RagRequest
+
+
+class ResponseType(StrEnum):
+    """
+    Kind of response, exposed to clients via the wrapping div's ``title`` attribute
+    (Zammad's HTML sanitizer strips other attributes and unknown class names)
+    """
+
+    ANSWER = "answer"
+    NO_CONTENT = "no-content"
+    NO_QUESTION = "no-question"
+    HUMAN = "human"
 
 
 class RagResponse:
@@ -20,11 +34,13 @@ class RagResponse:
         request: RagRequest,
         rag_response: str,
         automatic_answers: bool = True,
+        response_type: ResponseType = ResponseType.ANSWER,
     ):
         self.documents = documents
         self.request = request
         self.rag_response = rag_response
         self.automatic_answers = automatic_answers
+        self.response_type = response_type
 
     async def render(self, session: aiohttp.ClientSession | None = None) -> str:
         """
@@ -41,7 +57,10 @@ class RagResponse:
             )
         else:
             message = self.rag_response.replace("**", "")
-        return f"{message}{self.create_citation()}"
+        return (
+            f'<div title="{self.response_type}">'
+            f"{message}{self.create_citation()}</div>"
+        )
 
     def create_citation(self):
         """
@@ -82,6 +101,7 @@ class RagResponse:
             "rag_message": self.request.search_term,
             "rag_language": self.request.first_message.use_language,
             "automatic_answers": self.automatic_answers,
+            "response_type": str(self.response_type),
             "details": [
                 {
                     "source": document.chunk_source_path,
