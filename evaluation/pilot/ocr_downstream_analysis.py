@@ -3,12 +3,11 @@
 No model calls. Pairs the OCR-text runs with the completed prepared-text
 baselines on the same 26-document cohort:
 
-classifier  OCR-text classifier batch vs baseline batch
-            ``batch_20261202T215448249428Z`` (78/78 on b1_text). Metrics via
+classifier  OCR-text classifier batch vs the prepared-text baseline batch of
+            the local historical profile. Metrics via
             ``classifier_baseline_analysis.analyse``; slot-by-slot pairing.
 extractor   B-OCR batch (Extractor v2.2, reference type, OCR text) vs the final
-            reviewed v2.2 results on b1_text (557/675; 560/675 with the
-            semantic authority correction). Field statuses come from the
+            reviewed v2.2 results on the prepared text. Field statuses come from the
             identical automatic layer (``b1_analysis.field_rows`` = matching.py
             + compare.py exclusions + recorded reviews). Values left
             ``unreviewed``/``uncertain`` reuse the approved final assessment
@@ -25,6 +24,14 @@ attribution Each slot that is worse on OCR text than on prepared text is linked
             (exact/fuzzy) in the OCR model input vs the prepared model input.
 misclass    Predicted-type extraction runs (only for OCR-misclassified slots),
             compared with the reference-type B-OCR result of the same slot.
+
+corrected   Optional separate layer: approved manual score corrections
+            (``score_corrections``: approved assessment with reviewer, date and
+            source) applied to both sides. Without approved corrections the
+            layer is not produced. No correction is part of this code.
+
+Dataset, baseline batch and expected set sizes come from the local historical
+profile (``historical_profile.py``).
 
 Writes ``reports/ocr_evaluation/<ocr_batch>/downstream/``.
 """
@@ -43,11 +50,13 @@ import b1_analysis as ba
 import classifier_baseline_analysis as cba
 import compare_extractor_configs as cec
 import extractor_v2_focused_analysis as v2a
+import historical_profile as hp
 import ocr_quality_analysis as oqa
+import score_corrections as sc
 
 FINAL = ba.DATASET / "reports" / "extractor_v2_2_full" / "final"
 RECORD = FINAL / "final_assessment_record_v2_approved.csv"
-BASELINE_CLASSIFIER = "batch_20261202T215448249428Z"
+BASELINE_CLASSIFIER: str | None = hp.get("ocr_downstream.baseline_classifier_batch")
 CONTEXT = re.compile(r"input|page[- ]break|fragment|cut[- ]off|truncat|outside the model",
                      re.IGNORECASE)
 CHECKED = {"correct", "partial", "missing", "incorrect", "extra"}
@@ -75,7 +84,8 @@ def classifier_part(ocr_batch_id: str, out: Path) -> dict:
     metrics = (json.loads(existing.read_text(encoding="utf-8")) if existing.is_file()
                else cba.analyse(ba.DATASET, ocr_batch_id, out / "classifier"))
     pairs = {}
-    for name, bid in (("prepared", BASELINE_CLASSIFIER), ("ocr", ocr_batch_id)):
+    baseline = hp.require("ocr_downstream.baseline_classifier_batch")
+    for name, bid in (("prepared", baseline), ("ocr", ocr_batch_id)):
         plan = json.loads((root / bid / "plan.json").read_text(encoding="utf-8"))
         slots = cba.build_slots(plan, cba.load_attempts(root / bid))
         pairs[name] = ({(s["document_id"], s["repetition"]): s for s in slots}, plan)
@@ -140,7 +150,13 @@ def truncation(doc: str, ocr_folder: Path) -> dict:
 
 
 def finalize(rows: list[dict], record: dict, trunc: dict, proposals: dict,
-             authority_fix: bool = False) -> tuple[list[dict], list[dict]]:
+             corrections: list[dict] | None = None) -> tuple[list[dict], list[dict]]:
+    """Final slot statuses and the pending queue.
+
+    ``corrections``: approved manual score corrections (validated here); an
+    applicable one replaces the final status and is recorded as the basis.
+    """
+    corrections = sc.validate_all(corrections or [], "corrections")
     out, pending = [], {}
     for r in rows:
         st, basis, prop = r["status"], "automatic", None
@@ -166,9 +182,9 @@ def finalize(rows: list[dict], record: dict, trunc: dict, proposals: dict,
                     "approval_status": "pending"})["repetitions"].append(r["repetition"])
                 st = prop["assessment"] if prop else "pending"
                 basis = "pending_proposal" if prop else "pending_no_proposal"
-        if authority_fix and r["document_id"] == "E2_004" and r["field"] == "authority" \
-                and st == "incorrect":
-            st = "correct"
+        st, applied = sc.corrected(st, r, corrections)
+        if applied:
+            basis = "approved_score_correction"
         out.append({**r, "status": st, "decision_basis": basis})
     for p in pending.values():
         p["repetitions"] = " ".join(sorted(p["repetitions"]))
@@ -267,11 +283,26 @@ def compare_slot(prep: str, ocr: str) -> str:
     return "different_error"
 
 
+def profile_corrections() -> list[dict]:
+    """Approved corrections of the file named in the local profile, if any."""
+    name = hp.get("ocr_downstream.corrections")
+    return sc.load(ba.DATASET / str(name)) if name else []
+
+
 def extractor_part(bocr_batches: list[str], ocr_folder: Path, out: Path,
-                   pred_batches: list[str] | None = None) -> dict:
+                   pred_batches: list[str] | None = None,
+                   corrections: list[dict] | None = None) -> dict:
+    """B-OCR vs prepared-text extraction.
+
+    ``corrections``: approved manual score corrections for the separate
+    ``corrected`` layer; ``None`` reads the file named in the local profile.
+    """
+    corrections = sc.validate_all(profile_corrections() if corrections is None
+                                  else corrections, "corrections")
+    exp = hp.require("ocr_downstream.expected")
     rows, attempts = cec.new_rows(bocr_batches)
     docs = sorted({r["document_id"] for r in rows})
-    if len(docs) != 26 or len(rows) != 780:
+    if len(docs) != exp["documents"] or len(rows) != exp["rows"]:
         raise RuntimeError(f"B-OCR set: {len(docs)} docs / {len(rows)} rows")
     trunc = {d: truncation(d, ocr_folder) for d in docs}
     record = load_record()
@@ -280,24 +311,28 @@ def extractor_part(bocr_batches: list[str], ocr_folder: Path, out: Path,
                   for p in json.loads(prop_path.read_text(encoding="utf-8"))["proposals"]}
                  if prop_path.is_file() else {})
     reviewed, pending = finalize(rows, record, trunc, proposals)
-    reviewed_auth, _ = finalize(rows, record, trunc, proposals, authority_fix=True)
+    reviewed_corr = (finalize(rows, record, trunc, proposals, corrections)[0]
+                     if corrections else None)
     write_csv(out / "bocr_field_results.csv", reviewed)
     write_csv(out / "pending_semantic_queue.csv", pending)
     write_csv(out / "bocr_attempts.csv", attempts)
     prep = prepared_slots()
     idx = {(r["document_id"], r["field"], r["repetition"]): r for r in reviewed}
-    idx_auth = {(r["document_id"], r["field"], r["repetition"]): r for r in reviewed_auth}
+    idx_corr = ({(r["document_id"], r["field"], r["repetition"]): r for r in reviewed_corr}
+                if reviewed_corr else {})
     auto = {(r["document_id"], r["field"], r["repetition"]): r["status"] for r in rows}
     slots = []
     for k in sorted(idx):
         p = prep[k]
-        p_auth = ("correct" if k[0] == "E2_004" and k[1] == "authority"
-                  and p["v2.2_final"] == "incorrect" else p["v2.2_final"])
+        corr = ({"prepared_final_corrected": sc.corrected(
+                    p["v2.2_final"], {"document_id": k[0], "field": k[1], "repetition": k[2]},
+                    corrections)[0], "ocr_final_corrected": idx_corr[k]["status"]}
+                if corrections else {})
         slots.append({"document_id": k[0], "field": k[1], "repetition": k[2],
                       "group": idx[k]["group"], "prepared_automatic": p["v2.2_automatic"],
                       "prepared_final": p["v2.2_final"], "ocr_automatic": auto[k],
                       "ocr_final": idx[k]["status"], "ocr_basis": idx[k]["decision_basis"],
-                      "prepared_final_auth": p_auth, "ocr_final_auth": idx_auth[k]["status"],
+                      **corr,
                       "comparison": compare_slot(p["v2.2_final"], idx[k]["status"])})
     write_csv(out / "bocr_paired_slots.csv", slots)
     ocr_rows = {(r["document_id"], r["field"], r["repetition"]): r for r in rows}
@@ -333,16 +368,22 @@ def extractor_part(bocr_batches: list[str], ocr_folder: Path, out: Path,
     summary = {
         "bocr_batches": bocr_batches, "ocr_input_folder": str(ocr_folder),
         "prepared_reviewed": count([{"status": s["prepared_final"]} for s in slots]),
-        "prepared_reviewed_auth": count([{"status": s["prepared_final_auth"]} for s in slots]),
         "ocr_automatic": count([{"status": s} for s in auto.values()]),
         "ocr_reviewed": count([{"status": s["ocr_final"]} for s in slots]),
-        "ocr_reviewed_auth": count([{"status": s["ocr_final_auth"]} for s in slots]),
         "decision_basis": dict(tally("ocr_basis")),
         "comparison": dict(tally("comparison")),
         "pending_unique_values": len(pending),
         "pending_reasons": dict(Counter(p["reason"] for p in pending)),
         "attribution": dict(Counter(a["automatic_cause"] for a in attr)),
     }
+    if corrections:
+        summary["corrected"] = {
+            "label": "separate layer; approved manual score corrections only",
+            "corrections": [{"match": c["match"], "from": c.get("from"), "to": c["to"],
+                             "approval": sc.provenance(c)} for c in corrections],
+            "prepared_reviewed": count([{"status": s["prepared_final_corrected"]}
+                                        for s in slots]),
+            "ocr_reviewed": count([{"status": s["ocr_final_corrected"]} for s in slots])}
     if pred_batches:
         summary["misclassification"] = misclass_part(pred_batches, idx, record, trunc,
                                                      proposals, out)
@@ -377,6 +418,9 @@ def main() -> int:
     parser.add_argument("--classifier-batch")
     parser.add_argument("--bocr-batches", nargs="+")
     parser.add_argument("--pred-batches", nargs="+")
+    parser.add_argument("--corrections", type=Path,
+                        help="approved score corrections (score_corrections format); "
+                             "default: the file named in the local historical profile")
     args = parser.parse_args()
     out = ba.DATASET / "reports" / "ocr_evaluation" / args.ocr_batch / "downstream"
     out.mkdir(parents=True, exist_ok=True)
@@ -385,8 +429,9 @@ def main() -> int:
     if args.classifier_batch:
         summary["classifier"] = classifier_part(args.classifier_batch, out)
     if args.bocr_batches:
-        summary["extractor"] = extractor_part(args.bocr_batches, ocr_folder, out,
-                                              args.pred_batches)
+        summary["extractor"] = extractor_part(
+            args.bocr_batches, ocr_folder, out, args.pred_batches,
+            sc.load(args.corrections) if args.corrections else None)
     (out / "downstream_summary.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2, default=str) + "\n", encoding="utf-8")
     print(json.dumps(summary, ensure_ascii=False, indent=2, default=str))

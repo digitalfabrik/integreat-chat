@@ -1,4 +1,4 @@
-"""Instrumented OCR batch on the E2 dataset (#518, OCR baseline, layer A).
+"""Instrumented OCR batch on a dataset (#518, OCR baseline, layer A).
 
 Runs the unchanged production OCR (``services.ocr.split_pdf_pages``,
 ``services.ocr.convert_page`` and ``views._extract_all_text``) on every

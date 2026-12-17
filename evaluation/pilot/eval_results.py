@@ -42,6 +42,8 @@ import hashlib
 import json
 from pathlib import Path
 
+import score_corrections as sc
+
 FORMAT = "bescheidcheck-evaluation-results"
 FORMAT_VERSION = 1
 COMPONENTS = ("classification", "extraction", "ocr")
@@ -221,14 +223,17 @@ def read(path: Path) -> dict:
 
 def apply_layer(records: list[dict], name: str, overrides: list[dict],
                 require_match: bool = True) -> list[dict]:
-    """Return copies with documented outcome overrides applied (records unchanged).
+    """Return copies with approved manual score corrections applied (records unchanged).
 
     Each override: {"match": {record key or unit key: value, ...},
-    "from": outcome or None (any), "to": outcome, "reason": text}.
-    With ``require_match`` an override that matches no record raises (it would
-    otherwise silently do nothing).
+    "from": outcome or None (any), "to": outcome, "reason": text,
+    "assessment": approved assessment with provenance} (``score_corrections``).
+    An override without an approved assessment raises
+    ``score_corrections.CorrectionError``. With ``require_match`` an override
+    that matches no record raises (it would otherwise silently do nothing).
     """
     out = copy.deepcopy(records)
+    sc.validate_all(overrides, f"layer {name!r}")
     for ov in overrides:
         hits = 0
         for rec in out:
@@ -237,7 +242,7 @@ def apply_layer(records: list[dict], name: str, overrides: list[dict],
                     ov.get("from") is None or rec["outcome"] == ov["from"]):
                 rec["details"].setdefault("layers", []).append(
                     {"layer": name, "from": rec["outcome"], "to": ov["to"],
-                     "reason": ov["reason"]})
+                     "reason": ov["reason"], "assessment": sc.provenance(ov)})
                 rec["outcome"] = ov["to"]
                 hits += 1
         if require_match and not hits:

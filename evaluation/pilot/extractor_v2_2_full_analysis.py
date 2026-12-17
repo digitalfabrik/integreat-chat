@@ -1,17 +1,17 @@
-"""Full 26-document evaluation of Extractor v2.2 against the original Extractor (#518).
+"""Full evaluation of Extractor v2.2 against the original Extractor (#518).
 
 No model calls. Reuses ``b1_analysis`` and the helpers of the focused analyses.
 Writes only to ``<dataset>/reports/<label>/``.
 
-Compared sets (same 26 documents, same 10 fields, same approved references):
-  original  primary B1 batches + the compatible historical E2_017/E2_018 batch
-            (prompt 6b4556084d1f), 78 runs
-  v2.2      this label's field_results.csv (prompt c0d22658be4e), 78 runs:
-            the 33 runs of the focused verification + the 45 runs of the
-            15 additional documents
+Compared sets (same documents, same fields, same approved references):
+  original  primary B1 batches + the compatible historical batch
+  v2.2      this label's field_results.csv: the runs of the focused
+            verification + the runs of the additional documents
 
-Subsets: all (26 documents), focused (the 11 documents used during prompt
-optimisation) and additional (the 15 documents not used for optimisation).
+Subsets: all documents, focused (the documents used during prompt
+optimisation) and additional (the documents not used for optimisation).
+The document sets and the expected set sizes come from the local historical
+profile (``historical_profile.py``), not from this file.
 
 Layers:
   automatic  approved references and recorded reviews only
@@ -33,10 +33,11 @@ from collections import Counter
 import b1_analysis as ba
 import extractor_v2_1_focused_analysis as v21a
 import extractor_v2_focused_analysis as v2a
+import historical_profile as hp
 
-FOCUSED = {"E2_003", "E2_004", "E2_005", "E2_010", "E2_014", "E2_016", "E2_019",
-           "E2_025", "E2_026", "E2_027", "E2_028"}
-EXCLUDED = {"E2_006", "E2_020"}
+PROFILE = "extractor_v2_2_full"
+FOCUSED = set(hp.get(f"{PROFILE}.focused_documents", []))
+EXCLUDED = set(hp.get(f"{PROFILE}.excluded_documents", []))
 ORIGINAL_BATCHES = {*ba.MAIN.values(), ba.HISTORICAL}
 LABELS = {"v2": "extractor_v2_focused", "v2.1": "extractor_v2_1_focused",
           "v2.2f": "extractor_v2_2_focused"}
@@ -48,8 +49,9 @@ def check_set(name: str, rows: list[dict]) -> None:
     runs = {(r["document_id"], r["repetition"]) for r in rows}
     docs = {r["document_id"] for r in rows}
     groups = Counter({r["document_id"]: r["group"] for r in rows}.values())
-    if (len(docs), len(runs), len(rows)) != (26, 78, 780) or docs & EXCLUDED \
-            or groups != Counter({"supported": 23, "unsupported": 3}):
+    exp = hp.require(f"{PROFILE}.expected")
+    if (len(docs), len(runs), len(rows)) != (exp["documents"], exp["runs"], exp["rows"]) \
+            or docs & EXCLUDED or groups != Counter(exp["groups"]):
         raise RuntimeError(f"{name}: {len(docs)} docs / {len(runs)} runs / {len(rows)} rows "
                            f"/ {dict(groups)}")
 
@@ -60,6 +62,8 @@ def main() -> int:
     parser.add_argument("--batches", nargs="+", required=True)
     parser.add_argument("--label", default="extractor_v2_2_full")
     args = parser.parse_args()
+    for key_ in ("focused_documents", "excluded_documents", "expected"):
+        hp.require(f"{PROFILE}.{key_}")
     if "/" in args.label or args.label in ("b1", ".", "..", *LABELS.values()):
         parser.error("Invalid label")
     out = ba.DATASET / "reports" / args.label

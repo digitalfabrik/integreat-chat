@@ -1,7 +1,7 @@
 """Classifier-only baseline batch (#518).
 
 Calls the unchanged production classifier (``classify_bescheid``) on the
-prepared document texts (``b1_text/``) of the E2 dataset, with a configurable
+prepared document texts (``b1_text/``) of the dataset, with a configurable
 number of repetitions per document. ``--input-folder`` (evaluation only)
 selects another folder of ``<id>.txt`` texts relative to the dataset, e.g. the
 document texts of an OCR batch; the classifier configuration is unchanged and

@@ -32,7 +32,21 @@ from pathlib import Path
 
 PILOT = Path(__file__).resolve().parent
 PROJECT = PILOT.parents[1]
-DEFAULT_DATASET = PROJECT / "evaluation" / "datasets" / "e2_28"
+sys.path.insert(0, str(PILOT))
+import historical_profile
+
+
+def __getattr__(name: str) -> Path:
+    """``DEFAULT_DATASET``: dataset of the historical command lines.
+
+    Read lazily from the local historical profile, so importing this module
+    (the supported runner does) never reads the profile.
+    """
+    if name == "DEFAULT_DATASET":
+        return historical_profile.dataset()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
 PAGE_MARKER = re.compile(r"^=== PAGE \d+ ===[ \t]*$", re.MULTILINE)
 
 
@@ -227,7 +241,7 @@ def score(run: Path, dataset: Path, doc_id: str, response: dict) -> dict:
 
 
 def run_extractor(doc_id: str, text_path: Path, doc_type: str, extractor: Extractor,
-                  dataset: Path = DEFAULT_DATASET, experiment: str = "B1",
+                  dataset: Path | None = None, experiment: str = "B1",
                   extra_meta: dict | None = None) -> Path:
     """Run the extractor once and save all inputs, outputs and the score.
 
@@ -237,6 +251,7 @@ def run_extractor(doc_id: str, text_path: Path, doc_type: str, extractor: Extrac
         extra_meta: Additional metadata recorded in ``run.json`` (e.g. batch ID,
             repetition, classifier output).
     """
+    dataset = dataset if dataset is not None else historical_profile.dataset()
     spec = EXPERIMENTS[experiment]
     dataset = dataset.resolve()
     text = text_path.read_text(encoding="utf-8")
@@ -319,7 +334,7 @@ def main() -> int:
     parser.add_argument("--text", required=True, type=Path, help="Verified input text file")
     parser.add_argument("--type", required=True, dest="doc_type",
                         help="Verified document type (an input, not a prediction)")
-    parser.add_argument("--dataset", type=Path, default=DEFAULT_DATASET)
+    parser.add_argument("--dataset", type=Path, default=historical_profile.dataset())
     parser.add_argument("--model", help="Override the production extraction model")
     parser.add_argument("--experiment", choices=sorted(EXPERIMENTS), default="B1")
     args = parser.parse_args()

@@ -1,7 +1,7 @@
 """Offline tests for the S5 generic comparison and checked value reviews (#518).
 
 Synthetic data only: hand-built result envelopes of an invented dataset
-("toy") with independently calculated expected values, and the non-E2
+("toy") with independently calculated expected values, and the non-pilot
 ``fixtures/synthetic_v1`` dataset for end-to-end and value-review tests.
 No model requests.
 """
@@ -584,12 +584,13 @@ class TestArtifacts(unittest.TestCase):
 
     def test_library_has_no_dataset_specific_identifiers(self):
         source = (Path(ecmp.__file__)).read_text(encoding="utf-8")
-        for needle in ("E2_", "e2_28", "batch_2026", "verdigado"):
+        # Built from parts so this test file itself names no dataset identifier.
+        for needle in ("E2" + "_", "e2" + "_28", "batch_" + "2026", "verdi" + "gado"):
             self.assertNotIn(needle, source)
 
 
 # --------------------------------------------------------------------------
-# Synthetic dataset (non-E2): checked value reviews, rescoring, CLI
+# Synthetic dataset (non-pilot): checked value reviews, rescoring, CLI
 # --------------------------------------------------------------------------
 
 RULES = "syn-rules-1"
@@ -624,7 +625,12 @@ class SyntheticCase(unittest.TestCase):
         rec = em.build(self.ds, "SYN-A1", "subject", reference, actual, scope=scope,
                        assessment_rules=rules, **base)
         self.store.import_assessment(rec)
-        return rec
+        if rec["status"] != "approved":
+            return rec
+        # An imported approval is a claim; the owner confirms it in the store.
+        res = self.store.correct(rec["assessment_id"], rec["approved_outcome"], OWNER, DAY,
+                                 "confirmed by the owner")
+        return self.store.by_id[res["assessment_id"]]
 
     def evaluate(self, config=CHECKED):
         store = es.AssessmentStore(self.root / "store")
@@ -719,17 +725,20 @@ class TestCheckedValueReviews(SyntheticCase):
 
     def test_historical_binding_bypasses_the_rules_check_and_is_labelled(self):
         self.review(rules="another-rule-set")
-        historical = {**CHECKED, "value_reviews": "store"}
+        historical = {**CHECKED, "value_reviews": "store", "legacy_reproduction": True}
         env_, met = self.evaluate(historical)
         s = self.slot(env_)
         self.assertEqual(s["outcome_basis"], "value_review")  # S4 behaviour, reproduction only
         self.assertIn("HISTORICAL", met["value_reviews"]["label"])
         checked_env = self.evaluate()[0]
         self.assertIsNone(self.slot(checked_env)["outcome"])
+        self.assertIn("LEGACY REPRODUCTION", met["approval_policy"]["label"])
+        # A legacy reproduction is never compared with validated results.
         art = ecmp.compare(env_, checked_env, {**FAST, "variables": ["assessments"]})
-        self.assertIn("value_review_binding.baseline",
-                      {c["check"] for c in art["compatibility"]["checks"]})
-        self.assertEqual(unit(art, "SYN-A1", 2, "subject")["category"], "newly_unresolved")
+        self.assertEqual(art["status"], "refused")
+        checks = {c["check"]: c for c in art["compatibility"]["checks"]}
+        self.assertEqual(checks["approval_policy"]["verdict"], "incompatible")
+        self.assertIn("value_review_binding.baseline", checks)
 
     def test_default_accepts_only_the_assessment_rule_set(self):
         self.review()

@@ -8,10 +8,13 @@ on one response per document. Approved references are only read.
 
 Analysis set (fixed before looking at scores; never selected by quality):
 - main batches named by the user (supported and unsupported);
-- the six historical B1 runs of E2_017/E2_018 (batch of 2026-11-28);
+- the compatible historical B1 batch;
 - per slot, the latest attempt (the retry, if any); every attempt counts for
   execution reliability.
 Other B1 batches are inventoried as duplicates and analysed only separately.
+
+Dataset, batches and expected fingerprints come from the local historical
+profile (``historical_profile.py``), not from this file.
 
 Usage: python b1_analysis.py   (writes <dataset>/reports/b1/)
 """
@@ -27,19 +30,17 @@ from pathlib import Path
 
 PILOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(PILOT))
+import historical_profile as hp
 from matching import ABSENT, compare_field, key, normalize
 
-DATASET = PILOT.parents[0] / "datasets" / "e2_28"
+DATASET = hp.dataset()
 OUT = DATASET / "reports" / "b1"
 FIELDS = ["authority", "topic", "required_action", "requested_documents",
           "deadline_detected", "deadline_date", "deadline_text", "consequences",
           "appointment", "legal_procedure"]
-MAIN = {"supported": "batch_20261129T124346275611Z",
-        "unsupported": "batch_20261129T135137396848Z"}
-HISTORICAL = "batch_20261128T182921292924Z"
-EXPECTED_FP = {"prompt_template_sha256": "6b4556084d1f", "schema_sha256": "e4ecca697cdc",
-               "commit": "004394aeeccd", "production_diff_sha256": "3e4286a5b2bd",
-               "model": "verdigado-think", "max_chars": 20000}
+MAIN: dict = hp.get("b1.main_batches", {})
+HISTORICAL: str | None = hp.get("b1.historical_batch")
+EXPECTED_FP: dict = hp.get("b1.expected_fingerprint", {})
 CHECKED = {"correct", "partial", "missing", "incorrect", "extra"}
 STATUSES = ["correct", "partial", "missing", "incorrect", "extra", "unreviewed",
             "uncertain", "excluded", "no_response"]
@@ -101,6 +102,7 @@ def production_prepare():
 def inventory(rx, extractor) -> tuple[list[dict], list[dict]]:
     """All B1 batches and all attempts with integrity checks."""
     batches, attempts = [], []
+    expected_diff = str(EXPECTED_FP.get("production_diff_sha256", ""))[:12]
     current_fp = {"model": extractor.model, "max_chars": extractor.max_chars,
                   **extractor.fingerprint}
     for bdir in sorted((DATASET / "runs" / "batches").iterdir()):
@@ -129,7 +131,7 @@ def inventory(rx, extractor) -> tuple[list[dict], list[dict]]:
             "fp_matches_expected": all(str(fp.get(k, ""))[:12] == str(v)[:12]
                                        for k, v in EXPECTED_FP.items()
                                        if k != "production_diff_sha256")
-            and str(fp.get("production_diff_sha256", "3e4286a5b2bd"))[:12] == "3e4286a5b2bd",
+            and str(fp.get("production_diff_sha256", expected_diff))[:12] == expected_diff,
             "fp_equals_current": all(str(fp.get(k)) == str(current_fp.get(k))
                                      for k in fp if k != "production_code_dirty"),
         })
@@ -732,6 +734,8 @@ def leaflet_diagnostic(analysis: list[dict], group_of, scope: str) -> None:
 # --------------------------------------------------------------------------- main
 
 def main() -> int:
+    for key_ in ("b1.main_batches", "b1.historical_batch", "b1.expected_fingerprint"):
+        hp.require(key_)
     OUT.mkdir(parents=True, exist_ok=True)
     rx, extractor = production_prepare()
     batches, attempts = inventory(rx, extractor)

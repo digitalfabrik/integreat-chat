@@ -16,8 +16,16 @@ ratio is `null` when its denominator is 0. Values are rounded to 4 digits.
 
 `automatic_outcome` is the matcher's definitive result (`null` when the matcher
 needs a semantic decision; its raw status is `details.matcher_status`).
-Overrides (e.g. a documented semantic correction) are *layers*: separate
-figures computed on copies; stored records keep the original outcome.
+**Approval policy.** Validated results (default) count only decisions approved
+through an action of the assessment store; a result evaluated with
+`legacy_reproduction` (historical decision files and imports, as recorded)
+carries an `approval_policy` block labelled LEGACY REPRODUCTION and is never
+compared with validated results (README sections 6 and 7).
+
+Manual score corrections are *layers*: separate figures computed on copies;
+stored records keep the original outcome. A correction counts only with an
+approved assessment (human reviewer, date, source; `score_corrections.py`);
+pending or unapproved corrections never change a figure.
 
 ## 2. Extraction
 
@@ -62,7 +70,7 @@ unchanged and never mixed with this view; component result sets have no
 `end_to_end` block.
 
 With no pending or failed slots, lower bound = strict accuracy = upper bound
-(e.g. E2 v2.2: 557/675). Unannotated or excluded slots are never correct
+(e.g. 90 correct of 100 scorable slots: all three are 0.90). Unannotated or excluded slots are never correct
 absences.
 
 **Field-level P/R/F1** (Document AI style; unit = field slot in R): TP =
@@ -91,7 +99,7 @@ Bounds show the range the pending slots can produce.
 **Assessment coverage** (`assessments` block, S4): semantic slots (matcher
 needs a decision), approved (reused) slots and coverage, pending, unresolved,
 resolution verdicts (`reused`, `pending`, `conflict`, `conflicting_proposals`,
-`returned_to_review`, `no_assessment`), approved slots per decision kind,
+`unconfirmed_approval`, `returned_to_review`, `no_assessment`), approved slots per decision kind,
 conflicts and distinct values. Unresolved and pending slots are never counted
 as correct or incorrect in approved figures.
 
@@ -185,8 +193,10 @@ fingerprint must be equal (else *incompatible*); then the context dependency
 decides: `none` → compatible; `input_text` → same input hash; `input_truncation`
 → same input hash, or both inputs untruncated; `unknown` or missing facts →
 *uncertain* (never reused, returned to review). The model configuration is not
-part of the binding: compatible decisions are reused across models. One
-compatible approved outcome → reused; several different ones → conflict
+part of the binding: compatible decisions are reused across models. Only
+*eligible* approvals count (`AssessmentStore.eligibility`: approved by a person
+through an action of this store; imported versions never count by themselves,
+see README section 7). One compatible eligible approved outcome → reused; several different ones → conflict
 (unresolved, reported); else a compatible pending proposal → pending; else
 unresolved. Every slot records the verdict and the reasons per candidate
 (`details.assessment_resolution`). Layers are store assessments applied only

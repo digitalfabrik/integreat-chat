@@ -14,7 +14,9 @@ import csv
 import json
 from pathlib import Path
 
-DEFAULT_DATASET = Path(__file__).resolve().parents[1] / "datasets" / "e2_28"
+import historical_profile
+
+DEFAULT_DATASET = historical_profile.dataset()  # local profile (historical tool)
 FIELDS = ["authority", "topic", "required_action", "requested_documents",
           "deadline_detected", "deadline_date", "deadline_text", "consequences",
           "appointment", "legal_procedure"]

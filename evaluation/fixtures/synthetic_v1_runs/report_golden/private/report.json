@@ -72,22 +72,22 @@
   {
    "kind": "results",
    "path": "saved/extraction/results.json",
-   "sha256": "1fd0cd00ca99245c7fba41db66dd15c79787934b45a0b25c29a79f999972dcd1"
+   "sha256": "747b4c76aa3fa160d9c4842248f99da6bde94d95b325709cf6a75d5b0a3f1de6"
   },
   {
    "kind": "metrics",
    "path": "saved/extraction/metrics.json",
-   "sha256": "59bf6897b827425c800f46be7090afd4288ff6c937f8a8d95d796385aedfea7d"
+   "sha256": "4c02b843c114af6614a01f743dd08a2765c7306312db919cf6d7df8249a02a33"
   },
   {
    "kind": "results",
    "path": "saved/extraction_no_proposals/results.json",
-   "sha256": "3596ef71189aad2a4a6bb1303063de190522563b61e609fa9ebb86f5a8278048"
+   "sha256": "7db7a08244fab02f562edea6206cddeba9026a10a743a7019f8243b2bfc51392"
   },
   {
    "kind": "metrics",
    "path": "saved/extraction_no_proposals/metrics.json",
-   "sha256": "3d223a89e3d163380d85e4a632735611214174ff82e178d2f0dee90f5a94e6bf"
+   "sha256": "263b7dbbf0106ae18d245b6552dd11b9db52339ccf9b904f060669657b806ce5"
   },
   {
    "kind": "results",
@@ -112,7 +112,7 @@
   {
    "kind": "comparison",
    "path": "saved/comparison/comparison.json",
-   "sha256": "674537e5725ba88f90487e970fdfb7286d71aa813f12fc95d31940d851add949"
+   "sha256": "e1c2f5d7b1051ac7fc576d07d93fde0f8b71254e24c312aca34c758315ba5460"
   },
   {
    "kind": "analyst_note",
@@ -123,8 +123,10 @@
  "limitations": [
   "Classification: only 3 document(s); intervals are wide or not computed.",
   "Extraction: 1 slots have no approved outcome; the headline is approved-only and the true accuracy lies between the bounds [0.5357, 0.5714].",
+  "Extraction: LEGACY REPRODUCTION - approvals as recorded in historical files and imports, not validated by the current approval policy; not comparable with validated results.",
   "Extraction: only 3 document(s); intervals are wide or not computed.",
   "Extraction without proposals: 1 slots have no approved outcome; the headline is approved-only and the true accuracy lies between the bounds [0.5357, 0.5714].",
+  "Extraction without proposals: LEGACY REPRODUCTION - approvals as recorded in historical files and imports, not validated by the current approval policy; not comparable with validated results.",
   "Extraction without proposals: only 3 document(s); intervals are wide or not computed.",
   "OCR: only 3 document(s); intervals are wide or not computed.",
   "End to end: not observable in end-to-end runs: OCR confidence and layout analysis internals.",
@@ -704,6 +706,10 @@
    "run_id": "classification-9ad7793f2e7e"
   },
   {
+   "approval_policy": {
+    "label": "LEGACY REPRODUCTION - approvals as recorded in historical files and imports, not validated by the current approval policy; not comparable with validated results",
+    "mode": "legacy_reproduction"
+   },
    "chain": "component",
    "component": "extraction",
    "derived": {
@@ -726,6 +732,10 @@
     "unique_errors": 7
    },
    "metrics": {
+    "approval_policy": {
+     "label": "LEGACY REPRODUCTION - approvals as recorded in historical files and imports, not validated by the current approval policy; not comparable with validated results",
+     "mode": "legacy_reproduction"
+    },
     "approved": {
      "absence": {
       "absence_accuracy": 0.5714,
@@ -1551,12 +1561,16 @@
       "tp": 12
      }
     },
-    "result_run_id": "extraction-29269e483ad1"
+    "result_run_id": "extraction-bf87b8d68cdf"
    },
    "name": "Extraction",
-   "run_id": "extraction-29269e483ad1"
+   "run_id": "extraction-bf87b8d68cdf"
   },
   {
+   "approval_policy": {
+    "label": "LEGACY REPRODUCTION - approvals as recorded in historical files and imports, not validated by the current approval policy; not comparable with validated results",
+    "mode": "legacy_reproduction"
+   },
    "chain": "component",
    "component": "extraction",
    "derived": {
@@ -1579,6 +1593,10 @@
     "unique_errors": 7
    },
    "metrics": {
+    "approval_policy": {
+     "label": "LEGACY REPRODUCTION - approvals as recorded in historical files and imports, not validated by the current approval policy; not comparable with validated results",
+     "mode": "legacy_reproduction"
+    },
     "approved": {
      "absence": {
       "absence_accuracy": 0.5714,
@@ -2065,10 +2083,10 @@
       "upper_bound": null
      }
     ],
-    "result_run_id": "extraction-237a86422908"
+    "result_run_id": "extraction-535bf5299dee"
    },
    "name": "Extraction without proposals",
-   "run_id": "extraction-237a86422908"
+   "run_id": "extraction-535bf5299dee"
   },
   {
    "chain": "component",

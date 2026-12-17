@@ -1142,7 +1142,7 @@ def test_full_chain_with_assessment_resolution(ds_root, llm, fake_ocr):
         "outcome": "correct", "reviewer": "tester", "reviewer_role": "dataset owner",
         "date": "2026-12-04", "rationale": "same requirement"}], queue)
     assert report["by_result"] == {"added": 1}
-    new_env, new_met = evaluate.rescore_extraction(env, store, config)
+    new_env, new_met = evaluate.rescore_extraction(env, store, config, dataset)
     assert [r["outcome"] for r in new_env["records"]
             if r["unit"]["field"] == "required_action"] == ["correct", "correct"]
     assert new_met["approved"]["overall"]["unresolved_slots"] == 0

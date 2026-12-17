@@ -555,7 +555,7 @@ def critical_analysis(items: list[dict], ocr_text: str, ref_full: str,
 # --------------------------------------------------------------------------
 
 def historical_join(records: list[dict]) -> str:
-    """Re-create ``datasets/e2_28/run_ocr.py``'s text join from page records."""
+    """Re-create the historical ``run_ocr.py`` text join from page records."""
     from bs4 import BeautifulSoup
 
     pages = []

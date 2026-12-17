@@ -6,7 +6,7 @@ queue CSV, text folders). All dataset-specific facts -- document IDs, labels,
 fields, cohorts, unresolved references, acknowledged deviations -- live in the
 description; this module contains no dataset-specific rules.
 
-Reference conventions (unchanged from the existing E2 references):
+Reference conventions (unchanged from the first pilot dataset):
 
 - absent value: the field is present with ``null`` (scalar) or ``[]`` (list);
   ``false`` is a value, not absence;
