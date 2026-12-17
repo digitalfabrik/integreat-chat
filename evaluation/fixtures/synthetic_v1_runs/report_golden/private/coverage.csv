@@ -1,0 +1,26 @@
+section,state,units
+Classification,correct,3
+Classification,incorrect,2
+Classification,not_eligible,2
+Classification,technical_failure,1
+Extraction,correct,15
+Extraction,extra,3
+Extraction,incorrect,2
+Extraction,missing,1
+Extraction,not_eligible,12
+Extraction,partial,1
+Extraction,pending,1
+Extraction,technical_failure,5
+Extraction without proposals,correct,15
+Extraction without proposals,extra,3
+Extraction without proposals,incorrect,2
+Extraction without proposals,missing,1
+Extraction without proposals,not_eligible,12
+Extraction without proposals,partial,1
+Extraction without proposals,technical_failure,5
+Extraction without proposals,unresolved,1
+OCR,not_eligible,1
+OCR,not_run,1
+OCR,not_scored,2
+OCR,scored,3
+OCR,technical_failure,1

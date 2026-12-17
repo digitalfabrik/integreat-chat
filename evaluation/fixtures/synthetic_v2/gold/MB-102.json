@@ -1,0 +1,19 @@
+{
+ "document_id": "MB-102",
+ "filename": "brief_zwei.pdf",
+ "classification": {
+  "type": "ablehnung-einfach"
+ },
+ "extracted_data": {
+  "topic": "Ablehnung des Asylantrags",
+  "requested_documents": [
+   "Reisepass",
+   "Geburtsurkunde"
+  ],
+  "deadline_detected": true,
+  "risk_level": "high"
+ },
+ "scoring_exclusions": {
+  "not_evaluated": {}
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "dataset": "evaluation/fixtures/synthetic_s6_live",
+ "component": "end_to_end",
+ "input": {"variant": "original"},
+ "component_configuration": {"region": "region-slug-1", "language": "de"},
+ "repetitions": 1,
+ "retry": {"max_unsent_retries": 1, "unsent_backoff_s": 10, "max_response_retries": 0,
+           "max_slot_seconds": 900, "max_run_seconds": 1200},
+ "preflight": true,
+ "output": {"execution_id": "e2e_live_smoke_20261204b"},
+ "label": "s6-live-smoke",
+ "purpose": "S6 minimal live end-to-end smoke test: one invented document through the production view, real OCR and the configured model service"
+}

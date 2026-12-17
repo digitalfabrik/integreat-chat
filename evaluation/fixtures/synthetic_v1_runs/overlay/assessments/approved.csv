@@ -1,0 +1,3 @@
+document_id,field,actual_response,final_assessment,approval_status,explicit_human_approval,rationale,record_version,decision_basis
+SYN-A1,subject,"""Erinnerung an Zahlung""",correct,approved,yes,same meaning (synthetic decision),syn_v1,owner_decision
+SYN-A3,sender,"""Irgendwer""",correct,pending,no,not approved; must be ignored,syn_v1,proposal

@@ -1,0 +1,17 @@
+{
+ "document_id": "SYN-A3",
+ "repetition": 2,
+ "attempt": 1,
+ "reference_type": "other",
+ "group": "unsupported",
+ "duration_s": 1.0,
+ "outcome": "invalid_output",
+ "raw_type": "Werbebrief",
+ "invalid_reason": "type not in the allowed labels",
+ "effective_production_result": {
+  "type": "other",
+  "confidence": 0.9
+ },
+ "production_path": "fallback",
+ "anomalies": []
+}

@@ -1,0 +1,2 @@
+document_id,experiment,repetition,status,run_dir,error,attempt,transport,started_at,finished_at,duration_s,processing,classification_outcome
+LIVE-1,s6-live-smoke,1,technical_failure,runs/e2e_batches/e2e_live_smoke_20261204/attempts/LIVE-1_r1_a1,http_error,1,unknown,2026-12-04T19:26:19.191585+00:00,2026-12-04T19:26:22.208429+00:00,3.015,http_error,not_processed

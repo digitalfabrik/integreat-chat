@@ -1,0 +1,21 @@
+{
+  "document_id": "LIVE-1",
+  "document_type": "ladung-anhörung",
+  "extracted_data": {
+    "authority": "Musterbehoerde Teststadt",
+    "document_type": "ladung-anhörung",
+    "topic": "Einladung zur Anhoerung",
+    "required_action": "Bringen Sie Ihren Ausweis mit",
+    "requested_documents": [
+      "Ausweis"
+    ],
+    "deadline_detected": false,
+    "deadline_date": null,
+    "deadline_text": null,
+    "consequences": [],
+    "appointment": "15.01.2030 um 10:00 Uhr",
+    "legal_procedure": "Anhoerung",
+    "risk_level": null,
+    "confidence": 1.0
+  }
+}

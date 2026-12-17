@@ -59,9 +59,18 @@ dev = [
 "Source Code" = "https://github.com/digitalfabrik/integreat-chat"
 "Issues" = "https://github.com/digitalfabrik/integreat-chat/issues"
 
+[tool.ruff]
+# Evaluation scripts import each other as top-level modules from evaluation/pilot;
+# declaring it keeps import sorting identical whichever directory ruff runs in.
+src = [".", "evaluation/pilot"]
+
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "integreat_chat.core.settings"
-python_files = ["tests.py"]
+# tests.py: Django app tests; test_*.py: offline evaluation tests (evaluation/).
+python_files = ["tests.py", "test_*.py"]
+# Explicit paths: local evaluation data and archived run snapshots (git-ignored)
+# contain copies of old test files that must not be collected.
+testpaths = ["integreat_chat", "evaluation/pilot/tests"]
 
 [tool.setuptools]
 script-files = ["integreat_chat/manage.py"]

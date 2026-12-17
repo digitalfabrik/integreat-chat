@@ -1,0 +1,18 @@
+{
+ "document_id": "MB-105",
+ "filename": "brief_fuenf.txt",
+ "classification": {
+  "type": "einstellungsbescheid"
+ },
+ "extracted_data": {
+  "topic": "Einstellung nach Antragsruecknahme",
+  "requested_documents": [],
+  "deadline_detected": false,
+  "risk_level": null
+ },
+ "scoring_exclusions": {
+  "not_evaluated": {
+   "risk_level": "risk not annotatable from this synthetic letter"
+  }
+ }
+}

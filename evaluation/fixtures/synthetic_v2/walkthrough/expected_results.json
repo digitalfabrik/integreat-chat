@@ -1,0 +1,180 @@
+{
+ "description": "Expected results of the synthetic_v2 walkthrough, derived by hand from the reference table (build_fixture.py) and the scripted replies (offline_script.json) before the walkthrough was first run. Definitions: evaluation/pilot/METRICS.md.",
+ "classification": {
+  "derivation": "Cohort 'classifiable' = MB-101, MB-102, MB-103, MB-105 (MB-104: unresolved reference, excluded). Replies: MB-101 einstellungsbescheid (correct), MB-102 einstellungsbescheid (reference ablehnung-einfach: wrong), MB-103 unsupported (correct), MB-105 HTTP 500 on attempt 1 (technical failure, retried), then einstellungsbescheid (correct). 5 attempts, 1 failed.",
+  "eligible_slots": 4,
+  "scored_slots": 4,
+  "correct": 3,
+  "accuracy": 0.75,
+  "attempts": 5,
+  "failed_attempts": 1,
+  "technical_failure_rate": 0.2,
+  "micro_f1": 0.75,
+  "macro_f1": 0.6,
+  "macro_f1_derivation": "observed labels: einstellungsbescheid TP2 FP1 FN0 -> F1 0.8; ablehnung-einfach TP0 FP0 FN1 -> F1 0; unsupported TP1 -> F1 1; mean 0.6",
+  "excluded": {
+   "MB-104": "unresolved_reference"
+  }
+ },
+ "extraction_a": {
+  "derivation": "Cohort 'letters' minus MB-104 (type unresolved) = MB-101, MB-102, MB-105; 4 fields -> 12 slots; MB-105 risk_level not evaluated -> 11 eligible. MB-101: 4 correct. MB-102: topic 'Asylantrag abgelehnt' vs 'Ablehnung des Asylantrags' needs a semantic decision (unresolved), requested_documents 1 of 2 (partial), deadline_detected correct, risk_level medium vs high (incorrect). MB-105 (timeout on attempt 1, retried): topic needs a decision (unresolved), requested_documents ['Personalausweis'] vs [] (extra), deadline_detected true vs false (incorrect).",
+  "eligible_slots": 11,
+  "resolved_slots": 9,
+  "unresolved_slots": 2,
+  "technical_failure_slots": 0,
+  "correct": 5,
+  "partial": 1,
+  "incorrect": 2,
+  "extra": 1,
+  "strict_accuracy": 0.5556,
+  "lower_bound": 0.4545,
+  "upper_bound": 0.6364
+ },
+ "review": {
+  "derivation": "The queue holds the 2 unresolved topic values. The reviewer decides MB-102 'Asylantrag abgelehnt' = correct and leaves MB-105 undecided.",
+  "queue_items": 2,
+  "decisions_added": 1
+ },
+ "extraction_a_rescored": {
+  "derivation": "As extraction_a, with MB-102 topic now correct by the approved decision; MB-105 topic stays unresolved (pending).",
+  "eligible_slots": 11,
+  "resolved_slots": 10,
+  "unresolved_slots": 1,
+  "correct": 6,
+  "strict_accuracy": 0.6,
+  "lower_bound": 0.5455,
+  "upper_bound": 0.6364
+ },
+ "extraction_b": {
+  "derivation": "MB-101: risk_level low (incorrect), other 3 correct. MB-102: topic 'Asylantrag abgelehnt' (approved decision reused: correct), both requested documents, deadline true, risk high: 4 correct. MB-105: HTTP 500 on every attempt (1 + 1 retry) -> 3 eligible slots technical failure.",
+  "eligible_slots": 11,
+  "resolved_slots": 8,
+  "unresolved_slots": 0,
+  "technical_failure_slots": 3,
+  "correct": 7,
+  "incorrect": 1,
+  "strict_accuracy": 0.875,
+  "lower_bound": 0.6364,
+  "upper_bound": 0.6364,
+  "technical_failure_rate": 0.2727
+ },
+ "comparison_a_rescored_vs_b": {
+  "derivation": "12 field slots. Unchanged: MB-101 topic, requested_documents, deadline_detected; MB-102 topic, deadline_detected (5). Improved: MB-102 requested_documents (partial -> correct), risk_level (incorrect -> correct) (2). Regressed: MB-101 risk_level (1). New technical failure: MB-105 topic, requested_documents, deadline_detected (3). Not eligible in both: MB-105 risk_level (1).",
+  "categories": {
+   "unchanged": 5,
+   "improved": 2,
+   "regressed": 1,
+   "new_technical_failure": 3,
+   "not_eligible_both": 1
+  },
+  "status": "compatible",
+  "without_declared_variable": {
+   "status": "compatible",
+   "undeclared": [
+    "experimental.model"
+   ]
+  },
+  "with_strict_variables_and_no_declared_variable": "refused",
+  "correction": "The first version of this file expected 'refused' for a comparison without a declared variable. That contradicted the documented S5 rule (METRICS.md section 7: an undeclared experimental difference is reported as 'undeclared' and refused only with strict_variables); the expectation was corrected, the evaluation code was not changed."
+ },
+ "ocr": {
+  "derivation": "OCR on the originals: MB-101 (1 page), MB-102 (2), MB-103 (1), MB-104 (1) = 5 pages, every page >= 100 reference characters (reliable). MB-105 is a .txt upload: rejected by the production upload rules (limits, not a recognition error). Scripted errors: MB-101 'Asylverfahrens' -> 'Asylverfahrns' (1 character deletion, 1 word), MB-102 page 2 'Geburtsurkunde' -> 'Geburtsurkunda' (1 substitution, 1 word). Reference: 833 characters, 109 words.",
+  "scored_pages": 5,
+  "char_edits": 2,
+  "word_edits": 2,
+  "ref_chars": 833,
+  "ref_words": 109,
+  "cer_micro": 0.0024,
+  "wer_micro": 0.0183,
+  "upload_rejected_documents": 1
+ },
+ "end_to_end": {
+  "derivation": "Production view on MB-101, MB-102 (PDF) and MB-105 (.txt). MB-105 is rejected by the view's upload validation. MB-101 and MB-102 complete: classification MB-101 correct, MB-102 wrong (scripted einstellungsbescheid).",
+  "planned": 3,
+  "completed": 2,
+  "coverage_rate": 0.6667,
+  "production_rejections": [
+   "MB-105 r1: upload_rejected"
+  ],
+  "classification_effective_correct": 1,
+  "classification_effective_scored": 2,
+  "llm_requests_by_purpose": {
+   "classification": 2,
+   "extraction": 2
+  },
+  "llm_requests_derivation": "2 completed documents x (1 classification + 1 extraction); the explanation lookup is a CMS request (refused offline, degraded), counselling makes no model request for these types; MB-105 is rejected before any request.",
+  "classification_not_run": {
+   "MB-105": "upload rejected by production",
+   "MB-103": "in the classifier cohort but not in the run's document subset (coverage is measured against the cohort)"
+  },
+  "extraction": {
+   "derivation": "Added in the final acceptance (counter split, approved end-to-end missing-field policy); derived by hand before running. Eligible slots: MB-101 4, MB-102 4, MB-105 3 (risk_level not evaluated) = 11. MB-105 was rejected at upload: 3 slots not run by production (not technical). Executed: MB-101 4 correct; MB-102 deadline_detected correct, requested_documents partial, risk_level incorrect, topic pending (decision bound to the typed input). End-to-end view: the 3 failed slots score missing; scored 7 + 3 = 10, correct 5; bounds 5/11 and 6/11. Reference present for MB-105 topic and deadline_detected (false is a value), absent for requested_documents.",
+   "overall": {
+    "scorable_slots": 11,
+    "executed_slots": 8,
+    "not_executed_slots": 3,
+    "technical_failure_slots": 0,
+    "invalid_output_slots": 0,
+    "not_run_slots": 3
+   },
+   "end_to_end_view": {
+    "end_to_end_slots": 11,
+    "scored_slots": 10,
+    "unresolved_slots": 1,
+    "failure_missing_slots": 3,
+    "failure_missing_by_status": {
+     "not_run": 3
+    },
+    "failure_missing_reference_present": 2,
+    "failure_missing_reference_absent": 1,
+    "correct": 5,
+    "partial": 1,
+    "incorrect": 1,
+    "missing": 3,
+    "extra": 0,
+    "accuracy": 0.5,
+    "lower_bound": 0.4545,
+    "upper_bound": 0.5455
+   }
+  }
+ },
+ "reports": {
+  "shareable_leak_scan": "passed",
+  "errors_by_section": {
+   "Classification": 1,
+   "Extraction A (reviewed)": 4,
+   "Extraction B": 1,
+   "Classification (end to end)": 1,
+   "Extraction (end to end)": 2
+  },
+  "pending_by_section": {
+   "Extraction A (reviewed)": 1,
+   "Extraction (end to end)": 1
+  },
+  "technical_failures_by_section": {
+   "Extraction B": 3,
+   "OCR": 1,
+   "Classification (end to end)": 2,
+   "Extraction (end to end)": 3
+  },
+  "critical": {
+   "not assessed": 8,
+   "yes": 1
+  },
+  "table_derivation": "Added after the first run had shown the report tables; each count follows from the entries above. Errors: classification MB-102; extraction A (reviewed) MB-102 requested_documents (partial), MB-102 risk_level, MB-105 requested_documents (extra), MB-105 deadline_detected; extraction B MB-101 risk_level; end-to-end classification MB-102; end-to-end extraction MB-102 requested_documents (partial) and risk_level (the replies of configuration A). OCR pages are scored by edit rates, not listed as errors. Pending: extraction A MB-105 topic (left undecided); end-to-end MB-102 topic (the review decision is bound to the typed input text and is not reused on the end-to-end input). Technical failures and not-run units: extraction B MB-105 (3 eligible fields); OCR MB-105 (upload rejected: not run); end-to-end classification MB-105 and MB-103; end-to-end extraction MB-105 (3 eligible fields). Critical: deadline_detected is declared critical in the synthetic report settings (1 error: extraction A MB-105); no legal significance is recorded for the other errors (not assessed).",
+  "technical_failures_by_section_and_state": {
+   "Extraction B": {
+    "technical_failure": 3
+   },
+   "OCR": {
+    "not_run": 1
+   },
+   "Classification (end to end)": {
+    "not_run": 2
+   },
+   "Extraction (end to end)": {
+    "not_run": 3
+   }
+  }
+ }
+}

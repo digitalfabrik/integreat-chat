@@ -1,0 +1,16 @@
+{
+ "document_id": "MB-103",
+ "filename": "brief_drei.pdf",
+ "classification": {
+  "type": "unsupported"
+ },
+ "extracted_data": {
+  "topic": null,
+  "requested_documents": [],
+  "deadline_detected": false,
+  "risk_level": null
+ },
+ "scoring_exclusions": {
+  "not_evaluated": {}
+ }
+}

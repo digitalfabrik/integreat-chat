@@ -1,0 +1,53 @@
+# Evaluation module: default deny.
+#
+# Evaluation data contains real asylum documents, unredacted OCR output,
+# private annotations, model responses and review decisions. Nothing below
+# evaluation/ is eligible for version control unless it is re-included here
+# explicitly. Re-include only reviewed, non-confidential content: code, tests,
+# synthetic fixtures and documentation without document content.
+# Keep real datasets in protected storage outside git (see README.md).
+
+/*
+!/.gitignore
+!/README.md
+!/conftest.py
+
+# Synthetic fixtures only (invented content, no real documents).
+!/fixtures/
+
+# Datasets: only the README describing where protected data lives.
+!/datasets/
+/datasets/*
+!/datasets/README.md
+
+# Reusable evaluation code and its offline tests.
+!/pilot/
+/pilot/*
+!/pilot/*.py
+!/pilot/tests/
+/pilot/tests/*
+!/pilot/tests/*.py
+# Documentation without document content.
+!/pilot/EVALUATION_RULES.md
+!/pilot/BATCH_RUN.md
+!/pilot/METRICS.md
+# Invented probe texts (Musterstadt, no real documents).
+!/pilot/extractor_probes.json
+!/pilot/extractor_probes_v2_2_additions.json
+
+# Never track document or image files outside the synthetic fixtures.
+*.pdf
+*.PDF
+*.png
+*.PNG
+*.jpg
+*.jpeg
+*.heic
+*.webp
+*.tif
+*.tiff
+!/fixtures/**
+
+# Console logs of the S6 live smoke runs contain local absolute paths; they stay
+# local as evidence (must follow the fixtures re-include above).
+/fixtures/synthetic_s6_live/*_stdout.txt

@@ -1,0 +1,17 @@
+{
+ "document_id": "SYN-A2",
+ "repetition": 1,
+ "attempt": 1,
+ "reference_type": "invoice",
+ "group": "supported",
+ "duration_s": 1.0,
+ "outcome": "prediction",
+ "raw_type": "invoice",
+ "invalid_reason": null,
+ "effective_production_result": {
+  "type": "invoice",
+  "confidence": 0.9
+ },
+ "production_path": "returned_unchanged",
+ "anomalies": []
+}

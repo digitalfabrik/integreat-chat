@@ -1,0 +1,18 @@
+{
+ "experiment": "B1",
+ "document_id": "SYN-A1",
+ "repetition": 1,
+ "batch_id": "batch_syn_ext",
+ "model": "synthetic-model",
+ "prompt_template_sha256": "syn-prompt",
+ "schema_sha256": "syn-schema",
+ "production_diff_sha256": "syn-diff",
+ "commit": "syn",
+ "max_chars": 20000,
+ "document_type_source": "reference",
+ "truncated": false,
+ "input_text_path": "transcripts/SYN-A1.txt",
+ "input_text_sha256": "syn",
+ "extraction_status": "success",
+ "extraction_error": null
+}

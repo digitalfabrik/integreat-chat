@@ -1,0 +1,18 @@
+{
+ "document_id": "MB-104",
+ "filename": "brief_vier.pdf",
+ "classification": {
+  "type": "ablehnung-einfach"
+ },
+ "extracted_data": {
+  "topic": "Ablehnung als offensichtlich unbegruendet",
+  "requested_documents": [
+   "Meldebescheinigung"
+  ],
+  "deadline_detected": true,
+  "risk_level": "high"
+ },
+ "scoring_exclusions": {
+  "not_evaluated": {}
+ }
+}

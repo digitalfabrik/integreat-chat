@@ -1,0 +1,30 @@
+{
+ "title": "S6 live smoke run c (synthetic letter): end-to-end report",
+ "report_id": "synthetic-s6-live-c",
+ "mode": "shareable",
+ "description": "One invented letter submitted through the production view (S6 live smoke run c). Saved artifacts only; no new request.",
+ "shareable_description": "One invented letter submitted through the production view (S6 live smoke run c). Aggregate figures from saved artifacts only; no new request.",
+ "dataset": ".",
+ "sections": [
+  {
+   "name": "End to end (processing)",
+   "component": "end_to_end",
+   "summary": "evaluation_c/e2e_summary.json"
+  },
+  {
+   "name": "Classification (final response)",
+   "component": "classification",
+   "chain": "end_to_end",
+   "view": "effective",
+   "results": "evaluation_c/classification/results.json",
+   "metrics": "evaluation_c/classification/metrics.json"
+  },
+  {
+   "name": "Extraction (final response)",
+   "component": "extraction",
+   "chain": "end_to_end",
+   "results": "evaluation_c/extraction/results.json",
+   "metrics": "evaluation_c/extraction/metrics.json"
+  }
+ ]
+}

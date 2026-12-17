@@ -1,0 +1,14 @@
+{
+ "document_id": "SYN-A1",
+ "repetition": 1,
+ "attempt": 1,
+ "reference_type": "reminder",
+ "group": "supported",
+ "duration_s": 1.0,
+ "outcome": "technical_failure",
+ "raw_type": null,
+ "invalid_reason": null,
+ "effective_production_result": null,
+ "production_path": null,
+ "anomalies": []
+}

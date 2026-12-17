@@ -1,0 +1,61 @@
+{
+ "batch_id": "ocr_syn",
+ "planned_page_conversions": 5,
+ "documents": [
+  {
+   "document_id": "SYN-A1",
+   "original_filename": "SYN-A1.pdf",
+   "variant": "original_accepted",
+   "input_path": "sources/SYN-A1.pdf",
+   "pages": [
+    1,
+    2
+   ],
+   "upload_gate": {
+    "accepted": true,
+    "reasons": []
+   },
+   "input_total_pages": 2,
+   "original_total_pages": 2,
+   "pages_beyond_limit": 0
+  },
+  {
+   "document_id": "SYN-A2",
+   "original_filename": "SYN-A2.pdf",
+   "variant": "original_accepted",
+   "input_path": "sources/SYN-A2.pdf",
+   "pages": [
+    1,
+    2
+   ],
+   "upload_gate": {
+    "accepted": true,
+    "reasons": []
+   },
+   "input_total_pages": 3,
+   "original_total_pages": 3,
+   "pages_beyond_limit": 1
+  },
+  {
+   "document_id": "SYN-A3",
+   "original_filename": "SYN-A3.pdf",
+   "variant": "converted_copy",
+   "input_path": "sources/SYN-A3.pdf",
+   "pages": [
+    1
+   ],
+   "upload_gate": {
+    "accepted": false,
+    "reasons": [
+     "synthetic size limit"
+    ]
+   },
+   "input_total_pages": 1,
+   "original_total_pages": 1,
+   "pages_beyond_limit": 0
+  }
+ ],
+ "fingerprint": {
+  "ocr": "synthetic"
+ }
+}

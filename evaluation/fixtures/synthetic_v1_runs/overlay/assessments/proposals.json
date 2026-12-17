@@ -1,0 +1,18 @@
+{
+ "status": "PENDING synthetic proposals",
+ "approval_status": "pending owner approval",
+ "proposals": [
+  {
+   "value_key": [
+    "SYN-A1",
+    "items",
+    "[\"Rechnung 1\", \"Rechnung 1\"]"
+   ],
+   "document_id": "SYN-A1",
+   "field": "items",
+   "assessment": "partial",
+   "justification": "duplicate item (synthetic)",
+   "approval_status": "pending"
+  }
+ ]
+}
