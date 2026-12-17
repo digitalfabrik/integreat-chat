@@ -25,7 +25,7 @@ class Kinds(NamedTuple):
     prose: frozenset
 
 
-# Defaults: the E2 field sets these rules were written for (legacy behaviour).
+# Defaults: the pilot field sets these rules were written for (legacy behaviour).
 DEFAULT_KINDS = Kinds(frozenset(FREE_TEXT), frozenset(DATES),
                       frozenset(FREE_TEXT | {"consequences", "requested_documents"}))
 

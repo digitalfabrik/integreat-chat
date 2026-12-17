@@ -3,7 +3,13 @@
 One store per dataset: a directory with
 
 ``store.json``         header (format, version, dataset ID, schema summary);
-``assessments.jsonl``  append-only log, one assessment *version* per line.
+``assessments.jsonl``  append-only log, one assessment *version* per line;
+``origins.jsonl``      append-only log of how each version entered the store:
+                       ``store_action`` (written by a lifecycle method of this
+                       store: approve, reject, correct, flag, revise, decide) or
+                       ``import`` (``import_assessment``: migration, proposals).
+                       The store writes it itself; it never comes from the
+                       fields of an imported record.
 
 Nothing is ever rewritten. Every lifecycle action (approve, reject, correct,
 flag for review, revise) appends a new version that names the version it
@@ -24,6 +30,23 @@ time.
 Reviewer: ``{"id": <identity>, "role": <role>}``; approve, reject, correct,
 decide and flag need both, and a non-human role (``NON_HUMAN_ROLES``) is
 refused.
+
+Approval eligibility (one policy for every path that lets an assessment
+change a result: ``StoreResolver``, ``ValueReviewGate``, ``value_reviews``,
+``layer_records``, and through them rescoring): see
+``AssessmentStore.eligibility``. Only an approval that a person recorded
+through a lifecycle action of this store counts. An imported version never
+acquires trusted approval from its own ``status``, ``action``, ``reviewer`` or
+dates; a person confirms it first (``approve`` a pending import, ``correct``
+an approved one, e.g. with ``bceval review apply``).
+
+Trust model (trusted local operator): there is no authentication. The store
+trusts the person who runs its lifecycle actions on this machine and the
+integrity of the store folder; a reviewer entry names who decided, it does
+not prove it. Anyone who can write the folder can forge entries (including
+``origins.jsonl``); protect the dataset folder accordingly (owner-only access,
+see README section 12). Content IDs detect accidental or partial edits of
+``assessments.jsonl``, not deliberate forgery.
 """
 
 from __future__ import annotations
@@ -36,11 +59,16 @@ from pathlib import Path
 
 import eval_results as er
 import matching
+import score_corrections as sc
 
 STORE_FORMAT = "bescheidcheck-assessment-store"
 STORE_VERSION = 1
 HEADER = "store.json"
 LOG = "assessments.jsonl"
+ORIGINS = "origins.jsonl"
+ORIGIN_VALUES = ("store_action", "import")
+# Store actions that record a human approval and pass ``_check_reviewer``.
+REVIEWED_APPROVALS = ("approve", "correct", "decide")
 
 STATUSES = ("pending", "approved", "rejected", "needs_review")
 KINDS = ("human_decision", "ai_proposal", "ai_proposal_human_approved", "deterministic",
@@ -61,7 +89,7 @@ TRANSITIONS = {
     ("approved", "approved"): {"correct"},
     ("approved", "needs_review"): {"flag"},
 }
-NON_HUMAN_ROLES = {"ai", "assistant", "model", "llm", "automatic", "system"}
+NON_HUMAN_ROLES = sc.NON_HUMAN_ROLES  # one rule for store and score corrections
 FIELDS = ("record_version", "dataset_id", "document_id", "field", "unit", "reference",
           "actual", "rules", "rules_fingerprint", "context", "context_fingerprint",
           "evidence", "status", "decision_kind", "proposed_outcome", "approved_outcome",
@@ -119,6 +147,13 @@ def new_assessment(**values: object) -> dict:
         {k: rec["context"].get(k) for k in ("dependency", "input")}) if rec["context"] else None
     rec["assessment_id"] = assessment_id(rec)
     return rec
+
+
+def approval_record(a: dict) -> dict:
+    """The approval of a store version in the ``score_corrections`` format."""
+    return {"status": a["status"], "reviewer": a["reviewer"],
+            "approved_at": a["approved_at"],
+            "source": f"assessment store {a['assessment_id']} (action {a['action']})"}
 
 
 def assessment_id(rec: dict) -> str:
@@ -200,6 +235,17 @@ class AssessmentStore:
                         self._accept(json.loads(line))
                     except AssessmentError as exc:
                         raise AssessmentError(f"{log}:{n}: {exc}") from exc
+        self.origin: dict[str, str] = {}
+        origins = self.root / ORIGINS
+        if origins.is_file():
+            for n, line in enumerate(origins.read_text(encoding="utf-8").splitlines(), 1):
+                if not line.strip():
+                    continue
+                entry = json.loads(line)
+                aid, origin = entry.get("assessment_id"), entry.get("origin")
+                if aid not in self.by_id or origin not in ORIGIN_VALUES or aid in self.origin:
+                    raise AssessmentError(f"{origins}:{n}: invalid origin entry")
+                self.origin[aid] = origin
 
     @classmethod
     def create(cls, root: Path | str, dataset_id: str, description: str = "") -> AssessmentStore:
@@ -219,6 +265,7 @@ class AssessmentStore:
             "transitions": {f"{a}->{b}": sorted(v) for (a, b), v in TRANSITIONS.items()},
         }, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         (root / LOG).touch()
+        (root / ORIGINS).touch()
         return cls(root)
 
     # -- loading and validation --------------------------------------------
@@ -251,15 +298,67 @@ class AssessmentStore:
         self.by_id[rid] = rec
         self._by_binding[binding(rec)].append(rid)
 
-    def _append(self, rec: dict) -> dict:
+    def _append(self, rec: dict, origin: str) -> dict:
+        """Add a version; ``origin`` is stated by the calling store method only."""
+        if origin not in ORIGIN_VALUES:
+            raise AssessmentError(f"unknown origin {origin!r}")
         if rec["assessment_id"] in self.by_id:
             return {"result": "duplicate", "assessment_id": rec["assessment_id"]}
         self._accept(rec)
-        with (self.root / LOG).open("a", encoding="utf-8") as stream:
-            stream.write(json.dumps(rec, ensure_ascii=False, sort_keys=True) + "\n")
-            stream.flush()
-            os.fsync(stream.fileno())
+        for name, line in ((LOG, rec), (ORIGINS, {"assessment_id": rec["assessment_id"],
+                                                    "origin": origin})):
+            with (self.root / name).open("a", encoding="utf-8") as stream:
+                stream.write(json.dumps(line, ensure_ascii=False, sort_keys=True) + "\n")
+                stream.flush()
+                os.fsync(stream.fileno())
+        self.origin[rec["assessment_id"]] = origin
         return {"result": "added", "assessment_id": rec["assessment_id"]}
+
+    def _append_action(self, rec: dict) -> dict:
+        """Add a version written by a lifecycle action of this store."""
+        return self._append(rec, origin="store_action")
+
+    # -- approval eligibility -------------------------------------------------
+    def origin_of(self, aid: str) -> str:
+        """``store_action``, ``import`` or ``unrecorded`` (store without origins log)."""
+        return self.origin.get(aid, "unrecorded")
+
+    def eligibility(self, a: dict, legacy: bool = False) -> tuple[bool, str]:
+        """Whether ``a`` may change a result as an approved decision, and why.
+
+        ``legacy``: explicitly identified legacy reproduction
+        (``evaluate`` ``legacy_reproduction``): a recorded approval counts as it
+        was recorded historically (status ``approved``, reusable outcome), so
+        historical figures are reproduced. Never for layers: a layer is a manual
+        score correction and always needs an eligible approval.
+
+        The one approval policy of every application path. Eligible only when
+        all hold: current status ``approved`` with a reusable outcome; the
+        version was written by a lifecycle action of this store (origin
+        ``store_action``, recorded independently of the record's fields); its
+        action records a human approval (``REVIEWED_APPROVALS``); and its
+        approval passes ``score_corrections.validate_approval`` (human
+        reviewer, ISO approval date, provenance). Reasons when not eligible:
+        the status (``pending``, ``rejected``, ``needs_review``),
+        ``invalid_outcome``, ``imported_unconfirmed``, ``origin_unrecorded``,
+        ``not_a_reviewed_action`` or ``invalid_approval``.
+        """
+        if a["status"] != "approved":
+            return False, a["status"]
+        if a["approved_outcome"] not in REUSABLE_OUTCOMES:
+            return False, "invalid_outcome"
+        if legacy and not a["layer"]:
+            return True, "legacy_recorded_approval"
+        origin = self.origin_of(a["assessment_id"])
+        if origin != "store_action":
+            return False, "imported_unconfirmed" if origin == "import" else "origin_unrecorded"
+        if a["action"] not in REVIEWED_APPROVALS:
+            return False, "not_a_reviewed_action"
+        try:
+            sc.validate_approval(approval_record(a), a["assessment_id"])
+        except sc.CorrectionError:
+            return False, "invalid_approval"
+        return True, "eligible"
 
     # -- queries -------------------------------------------------------------
     def status(self, aid: str) -> str:
@@ -289,6 +388,11 @@ class AssessmentStore:
         log = self.root / LOG
         return er.fingerprint(log.read_text(encoding="utf-8")) if log.is_file() else ""
 
+    def origins_fingerprint(self) -> str | None:
+        """SHA-256 of the origins log (``None`` for a store without one)."""
+        path = self.root / ORIGINS
+        return er.fingerprint(path.read_text(encoding="utf-8")) if path.is_file() else None
+
     # -- import -------------------------------------------------------------
     def import_assessment(self, rec: dict) -> dict:
         """Add a root assessment (migration or proposal import).
@@ -314,7 +418,7 @@ class AssessmentStore:
         if clash:
             return {"result": "conflict", "assessment_id": rec["assessment_id"],
                     "existing": [r["assessment_id"] for r in clash]}
-        return self._append(rec)
+        return self._append(rec, origin="import")
 
     def conflicting(self, rec: dict) -> list[dict]:
         """Current approved decisions that contradict ``rec`` in the same scope."""
@@ -376,14 +480,14 @@ class AssessmentStore:
             kind = "human_decision" if changed else "ai_proposal_human_approved"
         elif kind in (None, "unknown"):
             kind = "human_decision"
-        return self._append(self._successor(
+        return self._append_action(self._successor(
             aid, status="approved", approved_outcome=final, decision_kind=kind,
             reviewer=reviewer, created_at=at, approved_at=at, action="approve",
             action_reason="changed from proposal" if changed else None,
             rationale=rationale if rationale is not None else old.get("rationale")))
 
     def reject(self, aid: str, reviewer: dict, at: str, reason: str) -> dict:
-        return self._append(self._successor(
+        return self._append_action(self._successor(
             aid, status="rejected", approved_outcome=None, reviewer=reviewer, created_at=at,
             approved_at=None, action="reject", action_reason=reason))
 
@@ -391,14 +495,14 @@ class AssessmentStore:
         """Replace an approved decision by a corrected approved decision."""
         if outcome not in REUSABLE_OUTCOMES:
             raise AssessmentError(f"invalid outcome {outcome!r}")
-        return self._append(self._successor(
+        return self._append_action(self._successor(
             aid, status="approved", approved_outcome=outcome, decision_kind="human_decision",
             reviewer=reviewer, created_at=at, approved_at=at, action="correct",
             action_reason=reason))
 
     def flag(self, aid: str, reviewer: dict, at: str, reason: str) -> dict:
         """Return an assessment to review (its outcome stops being applied)."""
-        return self._append(self._successor(
+        return self._append_action(self._successor(
             aid, status="needs_review", approved_outcome=None, reviewer=reviewer,
             created_at=at, approved_at=None, action="flag", action_reason=reason))
 
@@ -406,7 +510,7 @@ class AssessmentStore:
                source: dict | None = None) -> dict:
         """Replace a pending proposal by a revised proposal (still pending)."""
         old = self.by_id[aid]
-        return self._append(self._successor(
+        return self._append_action(self._successor(
             aid, status="pending", proposed_outcome=proposed_outcome, rationale=rationale,
             created_at=at, action="revise", action_reason="revised proposal",
             source=source or old["source"]))
@@ -428,7 +532,7 @@ class AssessmentStore:
         if clash:
             return {"result": "conflict", "assessment_id": rec["assessment_id"],
                     "existing": [r["assessment_id"] for r in clash]}
-        return self._append(rec)
+        return self._append_action(rec)
 
     def summary(self) -> dict:
         cur = self.current()
@@ -514,33 +618,39 @@ class StoreResolver:
     """Resolve semantic slots of extraction records from an assessment store.
 
     For a slot whose matcher status needs a semantic decision:
-    1. exactly one compatible current *approved* outcome -> reused;
-       several different ones -> conflict (unresolved, reported);
+    1. exactly one compatible current *eligible* approved outcome
+       (``AssessmentStore.eligibility``) -> reused; several different ones ->
+       conflict (unresolved, reported);
     2. otherwise a compatible *pending* proposal -> pending (never an outcome);
-    3. otherwise unresolved; incompatible/uncertain candidates are listed
-       with their reasons so the slot goes back to the review queue.
+    3. otherwise unresolved (``unconfirmed_approval`` when only approvals that
+       are not eligible, e.g. unconfirmed imports, match); candidates are
+       listed with their reasons so the slot goes back to the review queue.
     Layer assessments are ignored here (see ``layer_records``).
     """
 
-    def __init__(self, store: AssessmentStore):
+    def __init__(self, store: AssessmentStore, legacy: bool = False):
         self.store = store
+        self.legacy = legacy
 
     def __call__(self, rec: dict) -> None:
         b = rec["details"]["binding"]
         query = slot_query(rec)
-        candidates, approved, pending = [], [], []
+        candidates, approved, pending, unconfirmed = [], [], [], []
         for a in self.store.lookup(rec["document_id"], rec["unit"]["field"],
                                    b["actual_fingerprint"]):
             if a["layer"] or _is_value_review(a):
                 continue
             verdict, reasons = compatibility(a, query)
+            eligible, why = self.store.eligibility(a, self.legacy)
             candidates.append({"assessment_id": a["assessment_id"], "status": a["status"],
                                "decision_kind": a["decision_kind"], "verdict": verdict,
-                               "reasons": reasons})
+                               "reasons": reasons, "eligibility": why})
             if verdict != "compatible":
                 continue
-            if a["status"] == "approved" and a["approved_outcome"] in REUSABLE_OUTCOMES:
+            if eligible:
                 approved.append(a)
+            elif a["status"] == "approved":
+                unconfirmed.append(a)
             elif a["status"] == "pending" and a["proposed_outcome"] in REUSABLE_OUTCOMES:
                 pending.append(a)
         res = {"candidates": candidates}
@@ -565,7 +675,8 @@ class StoreResolver:
                 view["proposed_outcome"] = None
             rec.update(outcome=None, outcome_basis="pending_assessment", assessment=view)
         else:
-            res["verdict"] = "returned_to_review" if candidates else "no_assessment"
+            res["verdict"] = ("unconfirmed_approval" if unconfirmed else
+                              "returned_to_review" if candidates else "no_assessment")
             rec.update(outcome=None, outcome_basis="unresolved")
         rec["details"]["assessment_resolution"] = res
 
@@ -579,14 +690,39 @@ def _assessment_view(a: dict, status: str) -> dict:
                            "context_dependency": a["context"]["dependency"]}}
 
 
+def layer_correction(store: AssessmentStore, a: dict) -> dict:
+    """A layer assessment as a manual score correction (``score_corrections``).
+
+    Same policy as every other path (``AssessmentStore.eligibility``), plus
+    the correction checks (reason, outcome). Approval metadata that arrived
+    with an imported version is a claim, not an authenticated human approval.
+    Raises ``score_corrections.CorrectionError``.
+    """
+    where = f"store layer {a['layer']!r} {a['assessment_id']}"
+    eligible, why = store.eligibility(a)
+    if not eligible:
+        raise sc.CorrectionError(f"{where}: not eligible ({why})")
+    return sc.validate({
+        "match": {"document_id": a["document_id"], "field": a["field"]},
+        "to": a["approved_outcome"],
+        "reason": a["action_reason"] or a["rationale"],
+        "assessment": approval_record(a),
+    }, where)
+
+
 def layer_records(records: list[dict], store: AssessmentStore, name: str) -> tuple[list, int]:
     """Copies of ``records`` with the store assessments of layer ``name`` applied.
 
-    A layer assessment replaces the outcome of a resolved slot with the same
-    binding when it is compatible. Its approval status is recorded with the
-    change; stored records are not modified. Returns (records, applied count).
+    A layer assessment is a manual score correction. It replaces the outcome of
+    a resolved, compatible slot only when ``layer_correction`` accepts it: the
+    store's approval policy (``AssessmentStore.eligibility``) plus the
+    correction checks. Every other layer assessment is never applied and is
+    counted in ``layer_records.not_applied`` (reason -> count, the reasons of
+    ``eligibility`` or ``invalid_correction``). Stored records are not
+    modified. Returns (records, applied count).
     """
     out, applied = copy.deepcopy(records), 0
+    layer_records.not_applied = Counter()
     for rec in out:
         b = rec["details"].get("binding")
         if not b or rec["outcome"] is None:
@@ -595,10 +731,17 @@ def layer_records(records: list[dict], store: AssessmentStore, name: str) -> tup
                               b["actual_fingerprint"]):
             if a["layer"] != name or compatibility(a, slot_query(rec))[0] != "compatible":
                 continue
-            to = a["approved_outcome"] or a["proposed_outcome"]
+            eligible, why = store.eligibility(a)
+            try:
+                correction = layer_correction(store, a)
+            except sc.CorrectionError:
+                layer_records.not_applied[why if not eligible else "invalid_correction"] += 1
+                continue
+            to = correction["to"]
             rec["details"].setdefault("layers", []).append(
                 {"layer": name, "assessment_id": a["assessment_id"], "status": a["status"],
-                 "from": rec["outcome"], "to": to})
+                 "from": rec["outcome"], "to": to,
+                 "assessment": sc.provenance(correction)})
             rec["outcome"] = to
             applied += 1
             break
@@ -617,18 +760,19 @@ def _matcher_review(a: dict) -> dict:
     return review
 
 
-def value_reviews(store: AssessmentStore, document_id: str) -> dict:
+def value_reviews(store: AssessmentStore, document_id: str, legacy: bool = False) -> dict:
     """Bound value reviews of a document in the format ``matching`` applies.
 
     Historical S4 behaviour (``value_reviews: "store"``): only the matcher's own
     binding (unchanged reference value) is checked, not the rules or the input
     context. Kept for reproducing S4 figures; ``ValueReviewGate`` is the checked
-    path.
+    path. The approval policy is the same as everywhere: only eligible
+    approvals (``AssessmentStore.eligibility``) apply.
     """
     out = {}
     for a in store.current():
         if a["document_id"] != document_id or not _is_value_review(a) \
-                or a["status"] != "approved":
+                or not store.eligibility(a, legacy)[0]:
             continue
         out[a["field"]] = _matcher_review(a)
     return out
@@ -656,8 +800,8 @@ class ValueReviewGate:
     actual) value pair, optionally with approved alternative wordings and
     one-to-one list item pairs. It reaches the matcher only when
 
-    1. it is the only *approved*, current, non-layer value review of the
-       (document, field);
+    1. it is the only *eligible* approved (``AssessmentStore.eligibility``),
+       current, non-layer value review of the (document, field);
     2. its rule set is one of ``accepted_rules`` (declared per evaluation
        configuration) and every other rule (matching version, field type,
        matching kind, scope) equals the slot's rules;
@@ -672,8 +816,10 @@ class ValueReviewGate:
     (another value: only approved variants and identical list items).
     """
 
-    def __init__(self, store: AssessmentStore, accepted_rules: list[str] | None):
+    def __init__(self, store: AssessmentStore, accepted_rules: list[str] | None,
+                 legacy: bool = False):
         self.store = store
+        self.legacy = legacy
         self.accepted_rules = sorted(set(accepted_rules or []))
         self._by_field: dict[tuple, list[dict]] = defaultdict(list)
         for a in store.current():
@@ -699,8 +845,9 @@ class ValueReviewGate:
             return {}
         candidates, usable = [], []
         for a in sorted(found, key=lambda x: x["assessment_id"]):
-            if a["status"] != "approved" or a["approved_outcome"] not in REUSABLE_OUTCOMES:
-                verdict, reasons = "not_approved", [f"status {a['status']}"]
+            eligible, why = self.store.eligibility(a, self.legacy)
+            if not eligible:
+                verdict, reasons = "not_approved", [f"status {a['status']}", why]
             else:
                 query = self.query(a, rec)
                 if query is None:

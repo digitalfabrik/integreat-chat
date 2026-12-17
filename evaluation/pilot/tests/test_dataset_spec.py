@@ -10,12 +10,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import dataset_spec as dsp
+import historical_profile as hp
 import matching
 import run_extractor_batch as rb
 
 EVALUATION = Path(__file__).resolve().parents[2]
 FIXTURE = EVALUATION / "fixtures" / "synthetic_v1"
-E2 = EVALUATION / "datasets" / "e2_28"
+# Historical dataset of the completed experiments (local profile; skipped without it).
+HISTORICAL = hp.dataset()
+LOCAL = "local_tests.dataset_spec"
 
 
 def codes(diagnostics, level=None):
@@ -290,13 +293,24 @@ class TestRunnerCohorts(FixtureCase):
         self.assertEqual(skipped, [{"document_id": "D2", "reason": "outside cohort"}])
 
 
-@unittest.skipUnless((E2 / dsp.DESCRIPTION).is_file(), "protected E2 dataset not available")
-class TestE2Dataset(unittest.TestCase):
-    """Local only: the E2 description reproduces the completed experiments."""
+@unittest.skipUnless((HISTORICAL / dsp.DESCRIPTION).is_file(),
+                     "protected historical dataset not available")
+class TestHistoricalDataset(unittest.TestCase):
+    """Local only: the historical description reproduces the completed experiments.
+
+    Plan files and expected reference decisions come from the local profile
+    (``local_tests.dataset_spec``), so no dataset identifier is in the code.
+    """
 
     @classmethod
     def setUpClass(cls):
-        cls.ds = dsp.load(E2)
+        cls.ds = dsp.load(HISTORICAL)
+
+    def expectation(self, key):
+        value = hp.get(f"{LOCAL}.{key}")
+        if not value:
+            self.skipTest(f"local profile has no {LOCAL}.{key}")
+        return value
 
     def test_validates_without_errors_in_every_mode(self):
         for mode in dsp.MODES:
@@ -305,23 +319,22 @@ class TestE2Dataset(unittest.TestCase):
                              [], mode)
 
     def test_eligibility_reproduces_completed_batch_plans(self):
-        plans = {
-            "classifier": "runs/classifier_batches/batch_20261203T065443547058Z/plan.json",
-            "extractor": "runs/batches/batch_20261203T065443628262Z/plan.json",
-            "ocr": "runs/ocr_batches/ocr_20261203T064447604698Z/plan.json",
-        }
+        plans = self.expectation("plans")
         for mode, path in plans.items():
-            plan = json.loads((E2 / path).read_text(encoding="utf-8"))
+            plan = json.loads((HISTORICAL / path).read_text(encoding="utf-8"))
             self.assertEqual(self.ds.eligibility(mode)[0],
                              sorted(d["document_id"] for d in plan["documents"]), mode)
-        classifier_plan = json.loads((E2 / plans["classifier"]).read_text(encoding="utf-8"))
+        classifier_plan = json.loads((HISTORICAL / plans["classifier"])
+                                     .read_text(encoding="utf-8"))
         self.assertEqual({s["document_id"]: s["reason"] for s in classifier_plan["skipped"]},
                          self.ds.cohort_exclusions(mode="classifier"))
 
     def test_references_and_decisions_preserved(self):
-        self.assertEqual(self.ds.classification_reference("E2_020")["status"], "unresolved")
-        self.assertEqual(self.ds.reference_type("E2_006"), "ablehnung-unzulässig")
-        lock = json.loads((E2 / dsp.LOCK).read_text(encoding="utf-8"))
+        for doc in self.expectation("unresolved_classification"):
+            self.assertEqual(self.ds.classification_reference(doc)["status"], "unresolved")
+        for doc, doc_type in self.expectation("reference_types").items():
+            self.assertEqual(self.ds.reference_type(doc), doc_type)
+        lock = json.loads((HISTORICAL / dsp.LOCK).read_text(encoding="utf-8"))
         self.assertEqual(self.ds.fingerprints()["reference_fingerprint"],
                          lock["reference_fingerprint"])
 

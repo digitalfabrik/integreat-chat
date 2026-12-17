@@ -8,10 +8,10 @@ from matching import ABSENT, compare_field, empty, list_scores
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--dataset", type=Path,
-                    help="Score only approved references from this E2 dataset.")
+                    help="Score only approved references from this dataset.")
 parser.add_argument("--id-column", help="Document ID column in review_queue.csv.")
 parser.add_argument("--status-column", help="Approval column in review_queue.csv.")
-parser.add_argument("--output", type=Path, help="New directory for the E2 report.")
+parser.add_argument("--output", type=Path, help="New directory for the dataset report.")
 parser.add_argument("--extraction-only", action="store_true",
                     help="Score extracted fields only; the document type was an input.")
 args = parser.parse_args()

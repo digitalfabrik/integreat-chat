@@ -38,7 +38,7 @@ def load_approved_csv(path: Path, kinds: matching.Kinds = matching.DEFAULT_KINDS
                       columns: dict | None = None) -> dict[tuple, dict]:
     """Approved value assessments from a CSV decision record.
 
-    ``columns`` maps roles to column names (defaults: the E2 final record).
+    ``columns`` maps roles to column names (defaults: the pilot final record).
     A row is accepted only when the approval column equals the approval value
     and the explicit-approval column (if configured) equals its value; other
     rows are ignored and counted in ``load_approved_csv.ignored``. Conflicting

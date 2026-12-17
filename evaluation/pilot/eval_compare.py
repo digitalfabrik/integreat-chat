@@ -231,6 +231,15 @@ def _assessment_state(env: dict) -> dict:
     return {"kind": "none"}
 
 
+def _approval_mode(env: dict) -> str:
+    """Approval policy of a result set (``evaluate.approval_policy``); extraction
+    results that predate the policy are legacy reproductions."""
+    if env["component"] != "extraction":
+        return "not_applicable"
+    return (env["configuration"].get("approval_policy") or {}).get(
+        "mode", "legacy_reproduction")
+
+
 def _assessment_rules(env: dict) -> object:
     store = env["configuration"].get("assessment_store") or {}
     return store.get("assessment_rules")
@@ -343,6 +352,10 @@ def check_compatibility(baseline: dict, candidate: dict, settings: dict | None =
         kinds = [sorted({r["details"].get("reference_kind") for r in e["records"]
                          if "page" in r["unit"]}, key=str) for e in (baseline, candidate)]
         required("ocr_reference_kind", kinds[0], kinds[1], "OCR reference kinds")
+
+    # Validated results and legacy reproductions are never compared.
+    required("approval_policy", _approval_mode(baseline), _approval_mode(candidate),
+             "approval policies (validated vs legacy reproduction)")
 
     # Assessment state (approval state the outcomes were resolved with).
     ab, ac = _assessment_state(baseline), _assessment_state(candidate)

@@ -24,12 +24,15 @@ import eval_results as er
 import eval_stats as st
 import evaluate
 import matching
+import score_corrections as sc
 
 EVALUATION = Path(__file__).resolve().parents[2]
 FIXTURE = EVALUATION / "fixtures" / "synthetic_v1"
 RUNS = EVALUATION / "fixtures" / "synthetic_v1_runs"
 EXPECTED = json.loads((RUNS / "expected_metrics.json").read_text(encoding="utf-8"))
-CONFIG = {"approved": "assessments/approved.csv", "proposals": "assessments/proposals.json"}
+# synthetic_v1 keeps its decisions in files: an explicit legacy reproduction.
+CONFIG = {"approved": "assessments/approved.csv", "proposals": "assessments/proposals.json",
+          "legacy_reproduction": True}
 
 
 def subset(actual: dict, expected: dict) -> dict:
@@ -154,10 +157,14 @@ class TestExtractionSynthetic(SyntheticCase):
         self.assertEqual(len(approved), 1)
         self.assertEqual(ea.load_approved_csv.ignored, 1)
 
+    OVERRIDE: ClassVar[dict] = {"match": {"document_id": "SYN-A3", "repetition": 2, "field": "reply_required"},
+                "from": "incorrect", "to": "correct", "reason": "synthetic override",
+                "assessment": {"status": "approved",
+                               "reviewer": {"id": "synthetic-owner", "role": "owner"},
+                               "approved_at": "2026-12-15", "source": "test fixture"}}
+
     def test_layer_is_separate_and_keeps_records(self):
-        cfg = {**CONFIG, "layers": {"test_override": [
-            {"match": {"document_id": "SYN-A3", "repetition": 2, "field": "reply_required"},
-             "from": "incorrect", "to": "correct", "reason": "synthetic override"}]}}
+        cfg = {**CONFIG, "layers": {"test_override": [self.OVERRIDE]}}
         env, met = self.extraction(cfg)
         e = self.exp["layer_overall"]
         self.assertEqual(subset(met["layers"]["test_override"]["overall"], e), e)
@@ -165,6 +172,28 @@ class TestExtractionSynthetic(SyntheticCase):
         rec = next(r for r in env["records"]
                    if r["record_id"] == "extraction/SYN-A3/r2/field=reply_required")
         self.assertEqual(rec["outcome"], "incorrect")
+        layered = er.apply_layer(env["records"], "test_override", [self.OVERRIDE])
+        rec = next(r for r in layered
+                   if r["record_id"] == "extraction/SYN-A3/r2/field=reply_required")
+        self.assertEqual(rec["outcome"], "correct")
+        self.assertEqual(rec["details"]["layers"][0]["assessment"]["reviewer"]["id"],
+                         "synthetic-owner")
+
+    def test_layer_without_approved_assessment_is_refused(self):
+        broken = {
+            "no assessment": {k: v for k, v in self.OVERRIDE.items() if k != "assessment"},
+            "pending": {**self.OVERRIDE, "assessment": {**self.OVERRIDE["assessment"],
+                                                        "status": "pending"}},
+            "ai reviewer": {**self.OVERRIDE, "assessment": {
+                **self.OVERRIDE["assessment"], "reviewer": {"id": "x", "role": "assistant"}}},
+            "no source": {**self.OVERRIDE, "assessment": {**self.OVERRIDE["assessment"],
+                                                          "source": ""}},
+            "no date": {**self.OVERRIDE, "assessment": {**self.OVERRIDE["assessment"],
+                                                        "approved_at": "soon"}},
+        }
+        for label, override in broken.items():
+            with self.subTest(label), self.assertRaises(sc.CorrectionError):
+                self.extraction({**CONFIG, "layers": {"bad": [override]}})
 
     def test_context_rule_blocks_reuse(self):
         kinds = matching.kinds_for(self.ds.fields)
@@ -394,8 +423,10 @@ class TestResultFormat(unittest.TestCase):
 
     def test_layer_without_match_raises(self):
         with self.assertRaises(er.ResultFormatError):
-            er.apply_layer([self.rec()], "x", [{"match": {"document_id": "nope"},
-                                               "to": "correct", "reason": ""}])
+            er.apply_layer([self.rec()], "x", [{
+                "match": {"document_id": "nope"}, "to": "correct", "reason": "r",
+                "assessment": {"status": "approved", "reviewer": {"id": "o", "role": "owner"},
+                               "approved_at": "2026-12-15", "source": "test"}}])
 
 
 class TestStats(unittest.TestCase):
@@ -424,7 +455,7 @@ class TestMatchingKinds(unittest.TestCase):
         self.assertEqual(kinds.free_text, {"subject"})
         self.assertEqual(kinds.dates, {"due_date"})
         self.assertEqual(kinds.prose, {"subject", "items"})
-        # Legacy defaults still apply to E2 field names without kinds.
+        # Legacy defaults still apply to pilot field names without kinds.
         self.assertEqual(matching.compare_field("topic", "A", "B"), "unreviewed")
         self.assertEqual(matching.compare_field("subject", "A", "B"), "incorrect")
         self.assertEqual(matching.compare_field("subject", "A", "B", kinds=kinds), "unreviewed")

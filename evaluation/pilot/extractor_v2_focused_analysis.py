@@ -29,10 +29,12 @@ import sys
 from collections import Counter
 
 import b1_analysis as ba
+import historical_profile as hp
 from matching import key, normalize
 
-BASELINE_BATCHES = {"batch_20261129T124346275611Z", "batch_20261129T135137396848Z"}
-DUPLICATE_BATCHES = {"batch_20261129T125627816729Z", "batch_20261129T140252465332Z"}
+# Batch roles of the historical experiment (local profile, not code).
+BASELINE_BATCHES = set(hp.get("extractor_v2.baseline_batches", []))
+DUPLICATE_BATCHES = set(hp.get("extractor_v2.duplicate_batches", []))
 ASSESSMENTS = {"correct", "partial", "incorrect"}
 
 
@@ -91,6 +93,8 @@ def main() -> int:
     parser.add_argument("--batches", nargs="+", required=True)
     parser.add_argument("--label", default="extractor_v2_focused")
     args = parser.parse_args()
+    for key_ in ("extractor_v2.baseline_batches", "extractor_v2.duplicate_batches"):
+        hp.require(key_)
     if "/" in args.label or args.label in ("b1", ".", ".."):
         parser.error("Invalid label")
     out = ba.DATASET / "reports" / args.label

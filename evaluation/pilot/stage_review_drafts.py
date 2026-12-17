@@ -24,8 +24,10 @@ import shutil
 import sys
 from pathlib import Path
 
-# Dataset root (unchanged location; the script moved to evaluation/pilot/ in S1).
-ROOT = Path(__file__).resolve().parents[1] / "datasets" / "e2_28"
+import historical_profile
+
+# Dataset root of the historical experiments (local profile, not code).
+ROOT = historical_profile.dataset()
 FIELDS = ["authority", "topic", "required_action", "requested_documents",
           "deadline_detected", "deadline_date", "deadline_text", "consequences",
           "appointment", "legal_procedure"]

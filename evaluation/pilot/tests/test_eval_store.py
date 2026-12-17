@@ -1,6 +1,6 @@
 """Offline tests for the S4 assessment store, migration and review workflow (#518).
 
-Synthetic data only (``fixtures/synthetic_v1`` + run overlay, a non-E2
+Synthetic data only (``fixtures/synthetic_v1`` + run overlay, a non-pilot
 dataset). No model requests.
 """
 import csv
@@ -12,6 +12,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+from typing import ClassVar
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -23,12 +24,13 @@ import eval_review as ev
 import eval_store as es
 import evaluate
 import matching
+import score_corrections as sc
 
 EVALUATION = Path(__file__).resolve().parents[2]
 FIXTURE = EVALUATION / "fixtures" / "synthetic_v1"
 RUNS = EVALUATION / "fixtures" / "synthetic_v1_runs"
 RULES = "syn-rules-1"
-CONFIG = {"store": "store", "assessment_rules": RULES, "value_reviews": "dataset"}
+CONFIG = {"store": "store", "assessment_rules": RULES, "value_reviews": "checked"}
 OWNER = {"id": "tester", "role": "dataset owner"}
 DAY = "2026-12-04"
 
@@ -70,6 +72,14 @@ class StoreCase(unittest.TestCase):
         base.update(values)
         return em.build(self.ds, "SYN-A1", field, reference, actual, scope="extraction_only",
                         assessment_rules=rules, **base)
+
+    def confirm(self, rec):
+        """Import ``rec`` (an approved claim) and let the owner confirm it in the
+        store; returns the confirmed, eligible version."""
+        self.store.import_assessment(rec)
+        res = self.store.correct(rec["assessment_id"], rec["approved_outcome"], OWNER, DAY,
+                                 "confirmed by the owner")
+        return self.store.by_id[res["assessment_id"]]
 
     def proposal(self, **values):
         return self.assessment(**{"status": "pending", "decision_kind": "ai_proposal",
@@ -279,6 +289,8 @@ class TestImport(StoreCase):
         self.assertEqual(recs[0]["item_decisions"], {"kind": "value_review",
                                                      "matches": [[0, 0]]})
         self.store.import_assessment(recs[0])
+        self.assertEqual(es.value_reviews(self.store, "SYN-A1"), {})  # unconfirmed import
+        self.store.correct(recs[0]["assessment_id"], "partial", OWNER, DAY, "confirmed")
         self.assertEqual(es.value_reviews(self.store, "SYN-A1"), {"items": review})
         self.assertEqual(es.value_reviews(self.store, "SYN-A2"), {})
 
@@ -289,8 +301,7 @@ class TestImport(StoreCase):
 
 class TestReuse(StoreCase):
     def test_compatible_decision_is_reused(self):
-        a = self.assessment()
-        self.store.import_assessment(a)
+        a = self.confirm(self.assessment())
         env, met = self.evaluate()
         rec = self.slot(env, SUBJECT)
         self.assertEqual((rec["outcome"], rec["outcome_basis"]),
@@ -333,7 +344,7 @@ class TestReuse(StoreCase):
 
     def test_input_bound_decision_and_changed_input(self):
         ctx = {"input_sha256": "syn", "truncated": False}
-        self.store.import_assessment(self.assessment(
+        self.confirm(self.assessment(
             context=es.context_spec("input_text", ctx, "made on this input")))
         env, _ = self.evaluate()
         self.assertEqual(self.slot(env, SUBJECT)["outcome"], "correct")
@@ -346,7 +357,7 @@ class TestReuse(StoreCase):
 
     def test_truncation_dependent_decision(self):
         ctx = {"input_sha256": "prepared", "truncated": False}
-        self.store.import_assessment(self.assessment(
+        self.confirm(self.assessment(
             context=es.context_spec("input_truncation", ctx, "depends on the cut-off")))
         env, _ = self.evaluate()  # other input, both untruncated -> compatible
         self.assertEqual(self.slot(env, SUBJECT)["outcome"], "correct")
@@ -363,7 +374,7 @@ class TestReuse(StoreCase):
                          ("returned_to_review", "uncertain"))
 
     def test_reuse_across_model_configurations(self):
-        self.store.import_assessment(self.assessment(
+        self.confirm(self.assessment(
             context=es.context_spec("input_text", {"input_sha256": "syn", "truncated": False})))
         self.edit_run("SYN-A1_r2", model="another-model", prompt_template_sha256="x")
         env, _ = self.evaluate()
@@ -373,15 +384,14 @@ class TestReuse(StoreCase):
 
     def test_several_slots_share_one_assessment(self):
         self.edit_run("SYN-A1_r1", response={"subject": "Erinnerung an Zahlung"})
-        a = self.assessment()
-        self.store.import_assessment(a)
+        a = self.confirm(self.assessment())
         env, _ = self.evaluate()
         ids = {self.slot(env, r)["assessment"]["provenance"]["assessment_id"]
                for r in (SUBJECT, SUBJECT_R1)}
         self.assertEqual(ids, {a["assessment_id"]})
 
     def test_list_value_decision(self):
-        self.store.import_assessment(self.assessment(
+        self.confirm(self.assessment(
             field="items", actual=["Rechnung 1", "Rechnung 1"], reference=["Rechnung 1"],
             approved_outcome="partial", key="k-items"))
         env, met = self.evaluate()
@@ -396,9 +406,10 @@ class TestReuse(StoreCase):
             "input_text", {"input_sha256": "syn", "truncated": False}))
         b = self.assessment(approved_outcome="incorrect", key="k2",
                             context=es.context_spec("none"))
-        self.store.import_assessment(a)
+        a = self.confirm(a)
         self.assertEqual(self.store.import_assessment(b)["result"], "conflict")
-        self.store._append(b)  # e.g. merged from another store copy
+        self.store._append(b, origin="import")  # e.g. merged from another store copy
+        self.store.correct(b["assessment_id"], "incorrect", OWNER, DAY, "confirmed")
         self.assertEqual(len(self.store.conflicts()), 1)
         env, met = self.evaluate()
         rec = self.slot(env, SUBJECT)
@@ -406,17 +417,106 @@ class TestReuse(StoreCase):
         self.assertEqual(rec["details"]["assessment_resolution"]["verdict"], "conflict")
         self.assertEqual(met["approved"]["assessments"]["conflicts"], 1)
 
-    def test_layer_is_separate_and_labelled(self):
-        self.store.import_assessment(self.assessment())
-        self.store.import_assessment(self.proposal(layer="correction", proposed_outcome="partial",
-                                                   key="layer"))
-        env, met = evaluate.evaluate_extraction(
-            self.ds, ["batch_syn_ext"], config={**CONFIG, "store_layers": ["correction"]})
+    # -- layer assessments are manual score corrections (P1 regression) -------
+    LAYER_CONFIG: ClassVar[dict] = {**CONFIG, "store_layers": ["correction"]}
+
+    def layer_run(self):
+        env, met = evaluate.evaluate_extraction(self.ds, ["batch_syn_ext"],
+                                                config=self.LAYER_CONFIG)
+        return env, met, met["layers"]["correction"]
+
+    def layer_proposal(self, **values):
+        return self.proposal(layer="correction", proposed_outcome="partial", key="layer",
+                             rationale="partial: one fact missing", **values)
+
+    def assert_no_effect(self, met, lay, reason):
+        self.assertEqual(lay["applied"], 0)
+        self.assertEqual(lay["not_applied"], {reason: 1})
+        self.assertEqual(lay["overall"], met["approved"]["overall"])
+
+    def test_layer_human_approval_in_the_store_is_applied(self):
+        self.confirm(self.assessment())
+        p = self.layer_proposal()
+        self.store.import_assessment(p)
+        self.store.approve(p["assessment_id"], OWNER, DAY)
+        env, met, lay = self.layer_run()
         self.assertEqual(self.slot(env, SUBJECT)["outcome"], "correct")  # record unchanged
-        lay = met["layers"]["correction"]
-        self.assertEqual((lay["applied"], lay["assessment_status"]), (1, {"pending": 1}))
-        self.assertIn("NOT approved", lay["label"])
+        self.assertEqual((lay["applied"], lay["assessment_status"], lay["not_applied"]),
+                         (1, {"approved": 1}, {}))
+        self.assertEqual(lay["label"], "separate layer; approved assessments only")
         self.assertEqual(lay["overall"]["partial"], met["approved"]["overall"]["partial"] + 1)
+        layered, _ = es.layer_records(env["records"], self.store, "correction")
+        detail = self.slot({"records": layered}, SUBJECT)["details"]["layers"][0]["assessment"]
+        self.assertEqual((detail["reviewer"], detail["approved_at"]), (OWNER, DAY))
+        self.assertIn("(action approve)", detail["source"])
+
+    def test_layer_pending_and_rejected_do_not_affect_scores(self):
+        self.confirm(self.assessment())
+        p = self.layer_proposal()
+        self.store.import_assessment(p)
+        _, met, lay = self.layer_run()
+        self.assert_no_effect(met, lay, "pending")
+        self.store.reject(p["assessment_id"], OWNER, DAY, "not a partial")
+        _, met, lay = self.layer_run()
+        self.assert_no_effect(met, lay, "rejected")
+
+    def test_layer_imported_approval_is_not_authenticated(self):
+        # Approval metadata arriving with an import is a claim: never applied,
+        # whatever it says (complete human metadata, AI reviewer, or nothing).
+        claims = {
+            "human metadata": {"reviewer": OWNER, "approved_at": DAY},
+            "ai reviewer": {"reviewer": {"id": "model-x", "role": "assistant"},
+                            "approved_at": DAY},
+            "missing approval information": {"reviewer": None, "approved_at": None},
+        }
+        for i, (label, claim) in enumerate(claims.items()):
+            with self.subTest(label):
+                shutil.rmtree(self.root / "store")  # fresh, empty store per claim
+                self.store = es.AssessmentStore.create(self.root / "store", "synthetic_v1")
+                self.confirm(self.assessment())
+                rec = self.assessment(layer="correction", approved_outcome="partial",
+                                      key=f"claim{i}", rationale="imported", **claim)
+                self.assertEqual(rec["action"], "import")
+                self.assertEqual(self.store.import_assessment(rec)["result"], "added")
+                _, met, lay = self.layer_run()
+                self.assert_no_effect(met, lay, "imported_unconfirmed")
+                with self.assertRaises(sc.CorrectionError):
+                    es.layer_correction(self.store, rec)
+
+    def test_layer_imported_approval_counts_after_human_confirmation(self):
+        self.confirm(self.assessment())
+        rec = self.assessment(layer="correction", approved_outcome="partial", key="claim",
+                              rationale="imported")
+        self.store.import_assessment(rec)
+        self.store.correct(rec["assessment_id"], "partial", OWNER, DAY, "confirmed by owner")
+        _, _, lay = self.layer_run()
+        self.assertEqual((lay["applied"], lay["not_applied"]), (1, {}))
+
+    def test_layer_ai_reviewer_cannot_approve(self):
+        self.confirm(self.assessment())
+        p = self.layer_proposal()
+        self.store.import_assessment(p)
+        for role in ("assistant", "AI", "model", "system"):
+            with self.subTest(role), self.assertRaises(es.AssessmentError):
+                self.store.approve(p["assessment_id"], {"id": "bot", "role": role}, DAY)
+        _, met, lay = self.layer_run()
+        self.assert_no_effect(met, lay, "pending")
+
+    def test_layer_missing_approval_information_prevents_application(self):
+        self.confirm(self.assessment())
+        p = self.layer_proposal()
+        self.store.import_assessment(p)
+        approved = self.store.approve(p["assessment_id"], OWNER, DAY)
+        current = self.store.by_id[approved["assessment_id"]]
+        self.assertTrue(es.layer_correction(self.store, current))
+        broken = {"no reviewer": {"reviewer": None},
+                  "ai reviewer": {"reviewer": {"id": "bot", "role": "llm"}},
+                  "no approval date": {"approved_at": None},
+                  "no reason": {"rationale": None, "action_reason": None},
+                  "not approved": {"status": "pending"}}
+        for label, change in broken.items():
+            with self.subTest(label), self.assertRaises(sc.CorrectionError):
+                es.layer_correction(self.store, {**current, **change})
 
     def test_store_and_files_are_exclusive(self):
         with self.assertRaises(ValueError):
@@ -479,7 +579,7 @@ class TestReviewWorkflow(StoreCase):
         self.assertEqual(report["by_result"], {"added": 2})
         again = ev.apply_decisions(es.AssessmentStore(self.store.root), rows, queue)
         self.assertEqual(again["by_result"], {"duplicate": 2})
-        new_env, new_met = evaluate.rescore_extraction(self.env, self.store, CONFIG)
+        new_env, new_met = evaluate.rescore_extraction(self.env, self.store, CONFIG, self.ds)
         self.assertEqual(self.slot(new_env, SUBJECT)["outcome"], "correct")
         self.assertEqual(self.slot(new_env, ITEMS)["outcome"], "incorrect")
         self.assertEqual(new_met["approved"]["overall"]["pending_slots"], 0)

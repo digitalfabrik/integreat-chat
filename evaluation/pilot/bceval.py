@@ -93,7 +93,9 @@ COMMANDS: dict[str, tuple[Callable[[list[str]], int], list[str], str]] = {
     "status": (_runner, ["status"], "completeness of a run (no execution)"),
     "evaluate": (_evaluate, [], ("evaluate saved responses: extraction, classification, "
                                 "ocr, e2e-summary, metrics")),
-    "review": (None, [], "semantic review: init (store), queue, apply (decisions)"),
+    "review": (None, [], ("semantic review: init (store), queue, apply (decisions), "
+                          "confirmations / confirm (owner confirmation of imported "
+                          "decisions)")),
     "rescore": (_evaluate, ["rescore"], "re-apply the assessment store (no requests)"),
     "compare": (_evaluate, ["compare"], "compare two result sets"),
     "report": (_report, [], "generate a private or shareable report"),
@@ -101,7 +103,9 @@ COMMANDS: dict[str, tuple[Callable[[list[str]], int], list[str], str]] = {
 EVALUATE_SUBCOMMANDS = ("extraction", "classification", "ocr", "e2e-summary", "metrics")
 REVIEW_SUBCOMMANDS = {"init": (_review_init, []),
                       "queue": (_evaluate, ["review-queue"]),
-                      "apply": (_evaluate, ["review-apply"])}
+                      "apply": (_evaluate, ["review-apply"]),
+                      "confirmations": (_evaluate, ["review-confirmations"]),
+                      "confirm": (_evaluate, ["review-confirm"])}
 
 
 def known_errors() -> tuple[type[BaseException], ...]:

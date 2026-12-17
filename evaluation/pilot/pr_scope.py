@@ -70,6 +70,7 @@ SUPPORTED = {
     "eval_classification", "eval_ocr", "eval_assessments", "eval_stats", "eval_store",
     "eval_review", "eval_migrate", "eval_compare", "eval_report", "eval_runner", "eval_e2e",
     "eval_llm_trace", "eval_offline", "eval_credentials", "matching", "pr_scope",
+    "score_corrections", "historical_profile",
     # production wrappers used by eval_runner, also historical command lines
     "run_classifier_batch", "run_extractor", "run_ocr_batch",
     # metric helpers imported by the evaluators, also historical analyses

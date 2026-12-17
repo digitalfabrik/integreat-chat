@@ -34,7 +34,9 @@ EVALUATION = Path(__file__).resolve().parents[2]
 FIXTURE = EVALUATION / "fixtures" / "synthetic_v1"
 RUNS = EVALUATION / "fixtures" / "synthetic_v1_runs"
 GOLDEN = RUNS / "report_golden"
-CONFIG = {"approved": "assessments/approved.csv", "proposals": "assessments/proposals.json"}
+# synthetic_v1 keeps its decisions in files: an explicit legacy reproduction.
+CONFIG = {"approved": "assessments/approved.csv", "proposals": "assessments/proposals.json",
+          "legacy_reproduction": True}
 REPORT_FILES = ("REPORT.md", "report.json", "errors.csv", "pending.csv",
                 "technical_failures.csv", "coverage.csv")
 SHAREABLE_FILES = ("REPORT.md", "report.json", "error_summary.csv", "coverage.csv")
@@ -79,7 +81,8 @@ def build_workspace(tmp: Path) -> Path:
     # a second extraction configuration (without the pending proposals) and a real
     # comparison of the two (declared variable: assessments)
     sets["extraction_no_proposals"] = evaluate.evaluate_extraction(
-        ds, ["batch_syn_ext"], config={"approved": CONFIG["approved"]})
+        ds, ["batch_syn_ext"], config={"approved": CONFIG["approved"],
+                                       "legacy_reproduction": True})
     for name, (env, met) in sets.items():
         evaluate.write_outputs(out / name, env, met)
     art = evaluate.compare_results(sets["extraction_no_proposals"][0], sets["extraction"][0],
@@ -625,3 +628,54 @@ class TestConfiguredSecrets(unittest.TestCase):
                     ecr.configured_credentials([etc])
             finally:
                 etc.chmod(0o600)
+
+
+class TestLegacyIdentification(ReportCase):
+    """Results without approval-policy metadata (written before the policy) are
+    legacy reproductions in every report file; validated ones are not."""
+
+    def pre_policy_section(self, name):
+        saved = self.tmp / "saved"
+        env = er.read(saved / "extraction" / "results.json")
+        met = json.loads((saved / "extraction" / "metrics.json").read_text(encoding="utf-8"))
+        cfg = {k: v for k, v in env["configuration"].items() if k != "approval_policy"}
+        old = er.envelope("extraction", env["dataset"], cfg, env["sources"], env["records"])
+        old_met = {k: v for k, v in met.items() if k != "approval_policy"}
+        old_met["result_run_id"] = old["run_id"]
+        evaluate.write_outputs(saved / name, old, old_met)
+        return {"name": "Pre-policy extraction", "component": "extraction",
+                "results": f"saved/{name}/results.json", "metrics": f"saved/{name}/metrics.json"}
+
+    def validated_section(self):
+        ds = dsp.load(self.tmp / "ds")
+        env, met = evaluate.evaluate_extraction(ds, ["batch_syn_ext"], config={})
+        evaluate.write_outputs(self.tmp / "saved" / "validated", env, met)
+        return {"name": "Validated extraction", "component": "extraction",
+                "results": "saved/validated/results.json",
+                "metrics": "saved/validated/metrics.json"}
+
+    def test_pre_policy_artifacts_are_identified_as_legacy_everywhere(self):
+        sections = [self.pre_policy_section("pre_policy"), self.validated_section()]
+        (self.tmp / "no_annotations.json").write_text("[]", encoding="utf-8")
+        for mode in ("private", "shareable"):
+            files = self.render(mode=mode, sections=sections, comparisons=[],
+                                annotations="no_annotations.json")
+            md = files["REPORT.md"]
+            self.assertIn("Pre-policy extraction: LEGACY REPRODUCTION", md, mode)
+            self.assertIn("**Approval policy:** LEGACY REPRODUCTION", md, mode)
+            self.assertNotIn("Validated extraction: LEGACY", md, mode)
+            data = json.loads(files["report.json"])
+            policy = {s["name"]: s.get("approval_policy", {}).get("mode")
+                      for s in data["sections"]}
+            self.assertEqual(policy, {"Pre-policy extraction": "legacy_reproduction",
+                                      "Validated extraction": "validated"}, mode)
+
+    def test_metrics_naming_another_policy_are_refused(self):
+        section = self.validated_section()
+        (self.tmp / "no_annotations.json").write_text("[]", encoding="utf-8")
+        path = self.tmp / section["metrics"]
+        met = json.loads(path.read_text(encoding="utf-8"))
+        met["approval_policy"] = {"mode": "legacy_reproduction", "label": "x"}
+        path.write_text(json.dumps(met), encoding="utf-8")
+        with self.assertRaisesRegex(rep.ReportError, "approval policy"):
+            self.render(sections=[section], comparisons=[], annotations="no_annotations.json")

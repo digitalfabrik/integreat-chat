@@ -18,12 +18,21 @@ Generic (no dataset-specific logic, no web UI, no model requests):
    Re-applying the same file is idempotent.
 4. Re-evaluation: ``eval_extraction.resolve(records, StoreResolver(store))``
    recomputes outcomes from saved results without model requests.
+5. Owner confirmation of imported decisions (migration procedure):
+   ``confirmation_sheet(store)`` lists every current *approved* version that
+   entered by import (historical decision records, value reviews); pending
+   proposals are never listed. The owner marks each row to confirm with
+   ``confirm = yes`` and gives reviewer, role and date;
+   ``apply_confirmations`` turns exactly those rows into ``correct`` actions
+   of the store (history and provenance of the imported version kept through
+   ``supersedes``). Nothing is confirmed without an explicit row.
 """
 
 from __future__ import annotations
 
 import csv
 import json
+import os
 from collections import Counter
 from pathlib import Path
 
@@ -286,3 +295,110 @@ def _already(store: es.AssessmentStore, aid: str, action: str, reviewer: dict, a
                 and (outcome is None or outcome == version["approved_outcome"])):
             return version["assessment_id"]
     return None
+
+
+# --------------------------------------------------------------------------
+# Owner confirmation of imported decisions (migration procedure)
+# --------------------------------------------------------------------------
+
+CONFIRMATION_COLUMNS = (
+    "assessment_id", "document_id", "field", "kind", "layer", "recorded_outcome",
+    "recorded_decision_kind", "recorded_reviewer", "recorded_approved_at", "source_file",
+    "source_key", "provenance_gaps", "rationale",
+    # filled in by the owner
+    "confirm", "outcome", "reviewer", "reviewer_role", "date", "note")
+CONFIRM_YES = "yes"
+
+
+def confirmation_sheet(store: es.AssessmentStore) -> list[dict]:
+    """Rows for the owner: imported approved versions that do not count yet.
+
+    Only current versions with status ``approved`` whose origin is not a store
+    action are listed (``eligibility`` reason ``imported_unconfirmed`` or
+    ``origin_unrecorded``). The recorded provenance is shown as recorded and
+    never completed; ``confirm`` is empty (nothing is pre-authorised) and
+    ``outcome`` defaults to the recorded outcome.
+    """
+    rows = []
+    for a in sorted(store.current(), key=lambda x: (x["document_id"], x["field"],
+                                                     x["assessment_id"])):
+        if a["status"] != "approved" or store.origin_of(a["assessment_id"]) == "store_action":
+            continue
+        reviewer = a["reviewer"] or {}
+        source = a["source"] or {}
+        rows.append({
+            "assessment_id": a["assessment_id"], "document_id": a["document_id"],
+            "field": a["field"],
+            "kind": "value_review" if es._is_value_review(a) else "decision",
+            "layer": a["layer"] or "", "recorded_outcome": a["approved_outcome"],
+            "recorded_decision_kind": a["decision_kind"],
+            "recorded_reviewer": (f"{reviewer.get('id')} ({reviewer.get('role')})"
+                                  if reviewer else ""),
+            "recorded_approved_at": a["approved_at"] or "",
+            "source_file": source.get("file") or "", "source_key": source.get("key") or "",
+            "provenance_gaps": " ".join(a["provenance_gaps"] or []),
+            "rationale": _short(a["rationale"] or ""),
+            "confirm": "", "outcome": a["approved_outcome"], "reviewer": "",
+            "reviewer_role": "", "date": "", "note": ""})
+    return rows
+
+
+def write_confirmation_sheet(rows: list[dict], out: Path) -> Path:
+    """``confirmations.csv`` (owner-only, new file only) below ``out``."""
+    out.mkdir(parents=True, exist_ok=True, mode=0o700)
+    path = out / "confirmations.csv"
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8", newline="") as stream:
+        w = csv.DictWriter(stream, CONFIRMATION_COLUMNS)
+        w.writeheader()
+        w.writerows(rows)
+    return path
+
+
+def read_confirmations(path: Path) -> list[dict]:
+    with path.open(encoding="utf-8", newline="") as stream:
+        return list(csv.DictReader(stream))
+
+
+def apply_confirmations(store: es.AssessmentStore, rows: list[dict]) -> dict:
+    """Apply the rows the owner explicitly confirmed; returns a report per row.
+
+    A row with an empty ``confirm`` is skipped; any value other than ``yes``
+    is an error. A confirmed row needs reviewer, role and date and must name
+    the current, approved, imported version listed in the sheet. It becomes a
+    ``correct`` action (the store refuses non-human roles); its reason records
+    the confirmation and the source of the imported decision.
+    """
+    report = []
+    for n, row in enumerate(rows, 2):
+        aid = (row.get("assessment_id") or "").strip()
+        entry = {"row": n, "assessment_id": aid}
+        flag = (row.get("confirm") or "").strip().casefold()
+        if not flag:
+            report.append({**entry, "result": "skipped"})
+            continue
+        try:
+            if flag != CONFIRM_YES:
+                raise es.AssessmentError(f"confirm must be empty or {CONFIRM_YES!r}")
+            reviewer_id = (row.get("reviewer") or "").strip()
+            role = (row.get("reviewer_role") or "").strip()
+            at = (row.get("date") or "").strip()
+            if not (reviewer_id and role and at):
+                raise es.AssessmentError("reviewer, reviewer_role and date are required")
+            a = store.by_id.get(aid)
+            if a is None or aid in store.superseded_by:
+                raise es.AssessmentError("not the current version of an assessment")
+            if a["status"] != "approved" or store.origin_of(aid) == "store_action":
+                raise es.AssessmentError("only approved imported versions are confirmed here")
+            outcome = (row.get("outcome") or "").strip() or a["approved_outcome"]
+            source = a["source"] or {}
+            reason = (f"owner confirmation of an imported decision "
+                      f"(source {source.get('file') or source.get('kind')}"
+                      f"#{source.get('key') or ''}; recorded outcome {a['approved_outcome']})"
+                      + (f"; {row['note'].strip()}" if (row.get("note") or "").strip() else ""))
+            res = store.correct(aid, outcome, {"id": reviewer_id, "role": role}, at, reason)
+            entry.update(res)
+        except (KeyError, es.AssessmentError) as exc:
+            entry.update(result="error", error=str(exc))
+        report.append(entry)
+    return {"rows": report, "by_result": dict(Counter(e["result"] for e in report))}

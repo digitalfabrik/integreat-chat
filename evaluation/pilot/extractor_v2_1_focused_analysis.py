@@ -31,6 +31,7 @@ from collections import Counter
 
 import b1_analysis as ba
 import extractor_v2_focused_analysis as v2a
+import historical_profile as hp
 
 V2_LABEL = "extractor_v2_focused"
 SCALAR_FIELDS = ("authority", "topic", "required_action", "deadline_date",
@@ -88,6 +89,8 @@ def main() -> int:
     parser.add_argument("--batches", nargs="+", required=True)
     parser.add_argument("--label", default="extractor_v2_1_focused")
     args = parser.parse_args()
+    for key_ in ("extractor_v2.baseline_batches", "extractor_v2.duplicate_batches"):
+        hp.require(key_)
     if "/" in args.label or args.label in ("b1", V2_LABEL, ".", ".."):
         parser.error("Invalid label")
     out = ba.DATASET / "reports" / args.label

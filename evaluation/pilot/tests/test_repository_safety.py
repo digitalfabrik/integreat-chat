@@ -14,14 +14,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 
 CONFIDENTIAL = [
-    "evaluation/datasets/e2_28/expected/E2_001.json",
-    "evaluation/datasets/e2_28/documents/E2_001.pdf",
-    "evaluation/datasets/e2_28/ocr_text/E2_001.txt",
-    "evaluation/datasets/e2_28/runs/ocr_batches/x/pages/E2_001/p01_a1.json",
-    "evaluation/datasets/e2_28/reports/ocr_evaluation/OCR_BASELINE_REPORT.md",
+    "evaluation/datasets/example_set/expected/DOC_001.json",
+    "evaluation/datasets/example_set/documents/DOC_001.pdf",
+    "evaluation/datasets/example_set/ocr_text/DOC_001.txt",
+    "evaluation/datasets/example_set/runs/ocr_batches/x/pages/DOC_001/p01_a1.json",
+    "evaluation/datasets/example_set/reports/ocr_evaluation/OCR_BASELINE_REPORT.md",
     "evaluation/datasets/new_dataset/manifest.csv",
-    "evaluation/datasets/e2_28/regression/s3_reproduction_20261204/reproduce.py",
-    "evaluation/datasets/e2_28/regression/s3_reproduction_20261204/output/extraction_v2.2/results.json",
+    "evaluation/datasets/example_set/regression/s3_reproduction_20261204/reproduce.py",
+    "evaluation/datasets/example_set/regression/s3_reproduction_20261204/output/extraction_v2.2/results.json",
     "evaluation/pilot/documents/scan.png",
     "evaluation/pilot/responses/doc.json",
     "evaluation/pilot/runs/batch/response.json",

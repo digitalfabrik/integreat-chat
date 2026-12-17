@@ -74,6 +74,7 @@ import eval_extraction as ex
 import eval_ocr as eo
 import eval_results as er
 import eval_store as es
+import evaluate
 
 REPORT_FORMAT = "bescheidcheck-evaluation-report"
 REPORT_VERSION = 1
@@ -101,7 +102,8 @@ ANNOTATION_TEXT = ("cause", "downstream_impact", "proposed_correction", "resolut
 # a new library metric cannot be dropped silently.
 METRIC_BLOCKS = {
     "extraction_top": {"approved": "shown", "provisional": "shown", "layers": "shown",
-                       "documents": "json", "value_reviews": "shown", "component": "meta",
+                       "documents": "json", "value_reviews": "shown", "approval_policy": "shown",
+                       "component": "meta",
                        "result_run_id": "meta"},
     "extraction": {"overall": "shown", "absence": "shown", "field_level": "shown",
                    "value_level": "shown", "per_field": "shown", "per_repetition": "shown",
@@ -256,6 +258,27 @@ def _rel(path: Path, base: Path) -> str:
     return Path(os.path.relpath(path.resolve(), base.resolve())).as_posix()
 
 
+def section_approval_policy(env: dict, met: dict) -> dict | None:
+    """Approval policy of an extraction section, from its *results*.
+
+    Results that record no policy were evaluated before it existed: legacy
+    reproductions (``evaluate.result_approval_mode``), whatever the saved
+    metrics say. A metrics file that names another policy is refused.
+    """
+    if env["component"] != "extraction":
+        return None
+    policy = evaluate.approval_policy(evaluate.result_approval_mode(env))
+    saved = (met.get("approval_policy") or {}).get("mode")
+    if saved is not None and saved != policy["mode"]:
+        raise ReportError(f"metrics name approval policy {saved!r}, the results "
+                          f"{policy['mode']!r}")
+    return policy
+
+
+def is_legacy(sec: dict) -> bool:
+    return (sec.get("approval_policy") or {}).get("mode") == evaluate.LEGACY
+
+
 def metric_mismatches(env: dict, met: dict, dataset: dataset_spec.Dataset) -> list[str]:
     """Blocks of ``metrics.json`` that differ from a recomputation on the records."""
     out = []
@@ -346,7 +369,9 @@ def load_inputs(settings: dict) -> dict:
         if sec["chain"] == "end_to_end" and modes != ["end_to_end"]:
             raise ReportError(f"section {sec['name']!r}: component results cannot be "
                               "reported as end to end")
-        sections.append({**sec, "env": env, "met": met, "modes": modes})
+        policy = section_approval_policy(env, met)
+        sections.append({**sec, "env": env, "met": met, "modes": modes,
+                         "approval_policy": policy})
         gaps = registry_gaps(sections[-1])
         if gaps:
             raise ReportError(f"section {sec['name']!r}: metric blocks unknown to the report "
@@ -877,6 +902,8 @@ def extraction_section(sec: dict) -> list[str]:
            f"slots, {u['documents']} documents, repetitions {u['repetitions']}; eligibility "
            f"{dict(sorted(u['eligibility'].items()))}; outcome basis "
            f"{dict(sorted(u['outcome_basis'].items()))}.", ""]
+    if is_legacy(sec):
+        out += [f"**Approval policy:** {sec['approval_policy']['label']}.", ""]
     if "value_reviews" in met:
         out += [(f"Value reviews: {met['value_reviews']['label']} "
                 f"(mode `{met['value_reviews']['mode']}`)."), ""]
@@ -1212,6 +1239,8 @@ def limitations(loaded: dict, tables: dict, settings: dict) -> list[str]:
                     out.append(f"{sec['name']}: layer `{name}` contains assessments that are "
                                "not approved; it is shown separately and never in the "
                                "headline.")
+            if is_legacy(sec):
+                out.append(f"{sec['name']}: {sec['approval_policy']['label']}.")
             if "value_reviews" in sec["met"]:
                 out.append(f"{sec['name']}: {sec['met']['value_reviews']['label']}.")
         if sec["component"] == "ocr":
@@ -1496,6 +1525,8 @@ def private_section(sec: dict, tables: dict) -> dict:
     derived = _section_counts(sec["name"], tables)
     if sec["component"] == "extraction":
         derived["by_decision_basis"] = by_decision_basis(sec["env"]["records"])
+    if sec.get("approval_policy"):
+        entry["approval_policy"] = sec["approval_policy"]
     return {**entry, "run_id": sec["env"]["run_id"], "metrics": sec["met"],
             "derived": derived}
 
@@ -1548,6 +1579,8 @@ def shareable_section(sec: dict, tables: dict) -> dict:
             "anomalies": len(s.get("anomalies") or [])}}
     met = sec["met"]
     entry["run_id"] = sec["env"]["run_id"]
+    if sec.get("approval_policy"):
+        entry["approval_policy"] = sec["approval_policy"]
     entry["derived"] = _section_counts(sec["name"], tables)
     if sec["component"] == "extraction":
         a = met["approved"]

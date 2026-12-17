@@ -127,7 +127,7 @@
   unchanged, and recorded as an OCR transcription error.
 - Redacted content is neither known nor absent: a response without the
   redacted value can match; a response that supplies it is `uncertain`.
-- A document whose type is unresolved (E2_006) is not used as B1 input until
+- A document whose type is unresolved is not used as B1 input until
   its type is verified.
 
 ## Known scoring limitations
@@ -152,8 +152,8 @@
 
 - Mixed scalar fields (2026-11-29): when a scalar field (deadline_text,
   legal_procedure) combines content inside and outside the extractor input
-  (e.g. E2_005 page 11), the reference keeps the full-document value and the
-  annotation records the input-scope value in `extractor_input_scope`. The
+  (e.g. a later page beyond the input limit), the reference keeps the
+  full-document value and the annotation records the input-scope value in `extractor_input_scope`. The
   comparator cannot exclude part of a scalar field, so an extractor-only
   response matching the input-scope value is scored partial unless a review
   bound to that response records the decision.
@@ -163,7 +163,7 @@
   reference fact into several items, or joins several facts into one, leaves
   unmatched items (FP/FN) even when the meaning is equivalent. Current
   practice: references are written as independently verifiable fact units
-  (G2, e.g. E2_003 requested_documents) and equivalent splits are judged in
+  (G2, e.g. requested_documents) and equivalent splits are judged in
   review. `matching.py` is unchanged; one-to-many matching is not supported.
 
 ## B1 scoring readiness (2026-11-29)
@@ -175,7 +175,7 @@ Automatic (no manual step):
   period; booleans and dates (ISO, DD.MM.YYYY, DD/MM/YYYY).
 - Lists whose returned items all match reference items exactly: correct or
   partial, with item TP/FP/FN.
-- A response item equal to the visible part of a cut-off item (E2_016).
+- A response item equal to the visible part of a cut-off item.
 - Reviews bound to exact expected and actual values; stale reviews (bound
   to a changed reference) are ignored automatically.
 
@@ -185,14 +185,14 @@ field metrics and list-item metrics, shown as reduced coverage):
   variants such as Asylverfahren/Anerkennungsverfahren that are not yet
   bound in a review).
 - Mixed scalar fields with content outside the extractor input
-  (E2_005, E2_007, E2_011, E2_013: required_action, deadline_text,
+  (e.g. required_action, deadline_text,
   legal_procedure): judge against `extractor_input_scope` in the annotation.
 - Lists with any unmatched returned item: paraphrased items, split or joined
-  facts, an item omitting redacted content (E2_015), OCR spellings.
+  facts, an item omitting redacted content, OCR spellings.
 - Scored automatically but needing interpretation: booleans such as
   deadline_detected where the reference counts a leaflet deadline
-  (conventions 1-2, "umgehend") that the model does not return (E2_017,
-  E2_008). Correction 2026-11-29: the production prompt's leaflet
+  (conventions 1-2, "umgehend") that the model does not return.
+  Correction 2026-11-29: the production prompt's leaflet
   instruction covers consequences only ("Do not turn general information,
   such as an information leaflet ..., into a personal outcome"); it says
   nothing about leaflet deadlines, and its deadline definition does not

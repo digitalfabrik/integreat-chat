@@ -139,6 +139,9 @@ def value_reviews(dataset: dataset_spec.Dataset, doc_id: str) -> dict:
     return review.get("extraction", {}) if review.get("review_status") == "verified" else {}
 
 
+EMPTY_OUTPUT_ERROR = "extracted_data missing, empty or not an object"
+
+
 def build_records(dataset: dataset_spec.Dataset, slots: list[dict], *,
                   scope: str = "extraction_only", cohort: str | None = None,
                   approved: dict | None = None, proposals: dict | None = None,
@@ -179,7 +182,7 @@ def build_records(dataset: dataset_spec.Dataset, slots: list[dict], *,
                 run.get("extraction_status", "success") != "success":
             execution, error = "technical_failure", slot["error"] or run.get("extraction_error")
         elif not isinstance(data, dict) or not data:
-            execution, error = "invalid_output", "extracted_data missing, empty or not an object"
+            execution, error = "invalid_output", EMPTY_OUTPUT_ERROR
         else:
             execution, error = "success", None
         doc = dataset.documents.get(doc_id)

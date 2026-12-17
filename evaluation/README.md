@@ -95,6 +95,8 @@ There are three principles:
 | `eval_compare.py` | Compatibility gate and paired comparison of two result sets |
 | `eval_report.py` | Private and shareable reports from saved artifacts |
 | `eval_credentials.py` | Configured credentials read from the configuration files (no Django, no network) for the credential scans |
+| `score_corrections.py` | Manual score corrections: accepted only with an approved assessment (human reviewer, date, source) |
+| `historical_profile.py` | Local profile of the historical experiments (dataset, batch IDs, document sets); never read by `bceval` |
 | `pr_scope.py` | File set of an Evaluation PR and its safety checks (isolated Git index plus a read-only check of the staging area) |
 
 Metric formulas: [`pilot/METRICS.md`](pilot/METRICS.md). Field matching and
@@ -294,11 +296,52 @@ The evaluation configuration (`--config`) holds the dataset-specific choices:
 
 - `store`: assessment store folder, relative to the dataset.
 - `assessment_rules`: name of the semantic rule set decisions are bound to.
-- `layers`: documented outcome overrides, reported as separate labelled
-  figures, never in the headline.
+- `legacy_reproduction`: `true` only to reproduce historical figures (see
+  below); default `false` (validated).
+- `layers`: manual score corrections declared in the configuration, reported
+  as separate labelled figures, never in the headline. The approval is
+  self-declared, so they are accepted only in a legacy reproduction; validated
+  corrections are `store_layers`. Each correction needs an **approved
+  assessment with recorded provenance**; anything else is refused with an
+  error:
 
-The historical modes `value_reviews: store | dataset` exist only to reproduce
-old figures.
+  ```json
+  {"match": {"document_id": "<id>", "field": "<field>"}, "from": "incorrect",
+   "to": "correct", "reason": "<why>",
+   "assessment": {"status": "approved", "reviewer": {"id": "<person>", "role": "<role>"},
+                  "approved_at": "<ISO date>", "source": "<where the decision is recorded>"}}
+  ```
+
+  The reviewer must be a person (AI, model or system roles are refused, as in
+  the assessment store). `store_layers` go through the same validation: a
+  layer assessment counts only when a person approved it **in the store**
+  (`approve`, `correct` or `decide`, which check the reviewer). Approval
+  metadata that arrives with an imported version is a claim, not an
+  authenticated approval: it is counted as `imported_unconfirmed` until a
+  person confirms it (`approve` a pending import, `correct` an approved one).
+  Pending, rejected, flagged, unconfirmed or incomplete approvals are counted
+  in `not_applied` and never change a figure. Corrections are data of the dataset or the
+  configuration (`score_corrections.py`); no document identifier is part of
+  the code.
+
+**Validated metrics vs legacy reproduction.** By default every evaluation is
+*validated*: a decision counts only when a person approved it through an
+action of the assessment store (section 7). Approvals taken from files or from
+the configuration itself are refused with an error in this mode: `approved`
+(decision record CSV), `proposals`, `reuse_rule`, `layers`, `value_reviews:
+store | dataset`; review files of the dataset are not applied. To reproduce
+historical figures, set `"legacy_reproduction": true`. The result is then
+labelled *LEGACY REPRODUCTION* in its configuration, metrics and reports;
+recorded approvals (files, imports) count as they were recorded, except
+correction layers, which always need an approval made in the store. A legacy
+result is never compared with a validated one (`bceval compare` refuses it)
+and `rescore` keeps the mode of the saved result. `rescore` scores the saved
+responses again through the same code as a fresh evaluation, so semantic
+decisions and value reviews reflect the currently eligible assessments (a
+revoked approval no longer counts); it refuses when the dataset or its
+references changed. Reports identify legacy results from the results
+themselves, also for artifacts written before this rule. Results saved before this
+rule have no approval policy recorded and are treated as legacy.
 
 ---
 
@@ -339,6 +382,44 @@ Rows without an action are skipped. Re-importing the same row is reported as
 `duplicate`. AI proposals are imported only as **pending**, via dataset-specific
 migration drivers (`eval_migrate`). Pending proposals never enter the approved
 figures; they appear only in a separate, labelled *provisional* block.
+
+**Approval policy (one rule for every path).** A stored decision changes a
+result only when a person recorded its approval *in this store*: through
+`review apply` (`decide`, `approve`, `correct`), with a human reviewer, a date
+and the store's record of the action. It applies equally to primary metrics,
+value reviews (checked and historical store mode), correction layers and
+`rescore`. Versions that entered through `import_assessment` (migration of
+older decision records, proposals) never count by themselves, whatever their
+`status`, `action`, `reviewer` or dates say: the store records how each
+version entered in its own log (`origins.jsonl`), independently of the
+record's fields. Such slots show `unconfirmed_approval` and return to the
+review queue; a person confirms an imported approved decision with `correct`
+(same or another outcome) and a pending one with `approve`. Nothing is
+re-approved automatically. A store created before this rule has no origins
+log; none of its decisions count until they are confirmed.
+
+**Migrating previously human-approved decisions** (owner authorisation
+required; nothing is confirmed automatically):
+
+1. Reproduce the historical figures for reference:
+   `bceval evaluate extraction ... --config legacy.json` with
+   `"legacy_reproduction": true`.
+2. Import the historical records into the store with a dataset-specific driver
+   of `eval_migrate` (decision records, value reviews, proposals). Imports keep
+   their source file, key, recorded reviewer, dates and provenance gaps; they
+   do not count yet, and proposals stay pending.
+3. `bceval review confirmations --dataset $D --config evaluation.json --out <dir>`
+   writes `confirmations.csv` (owner-only): one row per imported *approved*
+   decision with its recorded provenance; `confirm` is empty.
+4. The owner reviews each row and authorises it explicitly: `confirm = yes`,
+   `reviewer`, `reviewer_role`, `date` (optionally another `outcome` and a
+   `note`). Rows left empty are skipped; pending proposals are not listed.
+5. `bceval review confirm <dir>/confirmations.csv --dataset $D --config evaluation.json`
+   records each authorised row as a `correct` action of the store; the
+   imported version stays in the history (`supersedes`).
+6. Evaluate again (validated) and compare with step 1: once every decision is
+   confirmed, the figures are equal (verified on `synthetic_v1` by
+   `tests/test_migration_procedure.py`).
 
 ---
 
@@ -494,6 +575,14 @@ These rules apply everywhere:
 
 ## 12. Data protection and credentials
 
+**Trusted local operator.** The module has no authentication. It trusts the
+person who runs `bceval` on this machine and the integrity of the dataset
+folder: a reviewer entry names who decided, it does not prove it, and anyone
+who can write the folder can forge store entries (including the origins log).
+The approval policy (section 7) prevents imported data from acquiring
+approval by itself; it does not protect against a local user who edits the
+files. Keep datasets owner-only (below) and review store changes like code.
+
 - `evaluation/.gitignore` **denies everything** below `evaluation/` and
   re-includes only code, tests, documentation and synthetic fixtures. The
   following must stay in `evaluation/datasets/<name>/` (ignored) or other
@@ -560,9 +649,8 @@ The evaluation tests use synthetic data only. Model servers are local fakes or
 scripted replies, and the OCR engine is a text-layer fake. Real datasets are
 never needed.
 
-The historical E2 regression harnesses
-(`evaluation/datasets/e2_28/regression/`) are confidential, stay local and
-are not part of CI.
+The historical regression harnesses (`evaluation/datasets/<name>/regression/`)
+are confidential, stay local and are not part of CI.
 
 ---
 
@@ -594,8 +682,8 @@ are not part of CI.
 | Kind | Files | Status |
 |---|---|---|
 | Supported (use these) | `bceval.py` and the modules in [section 1](#1-architecture) | maintained, tested, documented here |
-| Historical, required for reproduction | `b1_analysis.py`, `compare.py`, `ocr_downstream_analysis.py`, and as metric helpers `classifier_baseline_analysis.py`, `ocr_quality_analysis.py` | used by the S1–S7 regression harnesses and the historical E2 reports; do not change their behaviour |
-| Historical, superseded | `run_batch.py`, `submit.py`, `run_extractor_batch.py`, `run_extractor_probes.py`, `run_with_dns_guard.py`, `compare_automated.py`, `compare_extractor_configs.py`, `build_review_table.py`, `stage_review_drafts.py`, `extractor_v2*_analysis.py`; `BATCH_RUN.md` | the experiment and review tooling of the E2 history. Superseded by `bceval run/resume/status` (runs), `bceval evaluate/compare` (analyses) and `bceval review` (reviews). Kept because historical reports and reproductions refer to them |
+| Historical, required for reproduction | `b1_analysis.py`, `compare.py`, `ocr_downstream_analysis.py`, and as metric helpers `classifier_baseline_analysis.py`, `ocr_quality_analysis.py` | used by the S1–S7 regression harnesses and the historical reports; do not change their behaviour. Dataset, batch IDs, document sets and expected sizes come from the local profile `evaluation/datasets/historical_profile.json` (git-ignored; format in `historical_profile.py`, path overridable with `BCEVAL_HISTORICAL_PROFILE`); without it these scripts refuse to run. A separate corrected layer in `ocr_downstream_analysis.py` needs approved score corrections (`--corrections`) |
+| Historical, superseded | `run_batch.py`, `submit.py`, `run_extractor_batch.py`, `run_extractor_probes.py`, `run_with_dns_guard.py`, `compare_automated.py`, `compare_extractor_configs.py`, `build_review_table.py`, `stage_review_drafts.py`, `extractor_v2*_analysis.py`; `BATCH_RUN.md` | the experiment and review tooling of the pilot history. Superseded by `bceval run/resume/status` (runs), `bceval evaluate/compare` (analyses) and `bceval review` (reviews). Kept because historical reports and reproductions refer to them |
 | Local only (ignored, never published) | `pilot/documents/`, `responses/`, `runs/`, `reviews/`, `reports/`, `diagnostics/`, `backups/`, `expected/`, `*.bak`, `FINDINGS.md` | development artifacts and evidence of the pilot phase |
 
 ---

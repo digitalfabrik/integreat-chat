@@ -11,8 +11,8 @@ Dataset `synthetic_v1` version 1.0.0, reference version 2026-12-04; dataset fing
 | Section | Component | Mode | Result run | Configuration | Dataset / references |
 |---|---|---|---|---|---|
 | Classification | classification | controlled component run | classification-9ad7793f2e7e | 5a93d5781ad17fef | current |
-| Extraction | extraction | controlled component run | extraction-29269e483ad1 | a31418b68d0df2ee | current |
-| Extraction without proposals | extraction | controlled component run | extraction-237a86422908 | c4769d08c1ec74c7 | current |
+| Extraction | extraction | controlled component run | extraction-bf87b8d68cdf | bdbc12d447faefa7 | current |
+| Extraction without proposals | extraction | controlled component run | extraction-535bf5299dee | 58cec25ec0dfea1b | current |
 | OCR | ocr | controlled component run | ocr-0311f36d7761 | 4867f0adf26a16c5 | current |
 | End to end | end_to_end | production end to end (original document through the view) | e2e_synthetic | – | see the run's plan.json |
 
@@ -113,6 +113,8 @@ Metric availability: In `report.json` of the private report only: examples per c
 
 Mode: controlled component run. Unit: field slot (document, repetition, field); 40 planned slots, 3 documents, repetitions [1, 2]; eligibility {'eligible': 28, 'no_reference': 5, 'unannotated': 2, 'unresolved_reference': 5}; outcome basis {'approved_assessment': 1, 'automatic': 21, 'not_scored': 5, 'pending_assessment': 1}.
 
+**Approval policy:** LEGACY REPRODUCTION - approvals as recorded in historical files and imports, not validated by the current approval policy; not comparable with validated results.
+
 **Approved decisions only (headline):**
 
 | Metric | Value |
@@ -186,6 +188,8 @@ Metric availability: In `report.json` of the private report only: per-document r
 ### Extraction without proposals
 
 Mode: controlled component run. Unit: field slot (document, repetition, field); 40 planned slots, 3 documents, repetitions [1, 2]; eligibility {'eligible': 28, 'no_reference': 5, 'unannotated': 2, 'unresolved_reference': 5}; outcome basis {'approved_assessment': 1, 'automatic': 21, 'not_scored': 5, 'unresolved': 1}.
+
+**Approval policy:** LEGACY REPRODUCTION - approvals as recorded in historical files and imports, not validated by the current approval policy; not comparable with validated results.
 
 **Approved decisions only (headline):**
 
@@ -403,9 +407,9 @@ Not eligible:
 
 | Comparison | Status | Baseline | Candidate | Declared variables | Changes | Details |
 |---|---|---|---|---|---|---|
-| C-0b404b35c596f19292e6 | compatible | extraction-237a86422908 | extraction-29269e483ad1 | assessments | {"not_eligible_both": 12, "technical_failure_both": 5, "unchanged": 22, "unresolved_both": 1} | saved/comparison/COMPARISON.md |
+| C-43e71e0a8f48d3096044 | compatible | extraction-535bf5299dee | extraction-bf87b8d68cdf | assessments | {"not_eligible_both": 12, "technical_failure_both": 5, "unchanged": 22, "unresolved_both": 1} | saved/comparison/COMPARISON.md |
 
-**C-0b404b35c596f19292e6** (extraction, view None, status compatible): paired metrics with numerators and denominators (from the comparison artifact).
+**C-43e71e0a8f48d3096044** (extraction, view None, status compatible): paired metrics with numerators and denominators (from the comparison artifact).
 
 | Metric | Units | Baseline | Candidate | Difference | Baseline n/d | Candidate n/d | Change |
 |---|---|---|---|---|---|---|---|
@@ -451,8 +455,10 @@ Kept separately and not part of the generated figures:
 
 - Classification: only 3 document(s); intervals are wide or not computed.
 - Extraction: 1 slots have no approved outcome; the headline is approved-only and the true accuracy lies between the bounds [0.5357, 0.5714].
+- Extraction: LEGACY REPRODUCTION - approvals as recorded in historical files and imports, not validated by the current approval policy; not comparable with validated results.
 - Extraction: only 3 document(s); intervals are wide or not computed.
 - Extraction without proposals: 1 slots have no approved outcome; the headline is approved-only and the true accuracy lies between the bounds [0.5357, 0.5714].
+- Extraction without proposals: LEGACY REPRODUCTION - approvals as recorded in historical files and imports, not validated by the current approval policy; not comparable with validated results.
 - Extraction without proposals: only 3 document(s); intervals are wide or not computed.
 - OCR: only 3 document(s); intervals are wide or not computed.
 - End to end: not observable in end-to-end runs: OCR confidence and layout analysis internals.

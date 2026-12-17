@@ -9,6 +9,8 @@ No model, OCR or network requests: every subcommand reads saved run folders.
     evaluate.py rescore        <DIR/results.json> --dataset D --config C --out DIR2
     evaluate.py review-queue   <results.json ...> --dataset D --config C --out DIR
     evaluate.py review-apply   <decisions.csv> --queue Q --dataset D --config C
+    evaluate.py review-confirmations --dataset D --config C --out DIR
+    evaluate.py review-confirm <confirmations.csv> --dataset D --config C
     evaluate.py compare        <baseline results.json> <candidate results.json> --out DIR
                                [--settings S] [--dataset D] [--candidate-dataset D2]
                                [--rescore-config C]
@@ -26,12 +28,14 @@ library)::
                                     "alternate_folder": "<folder>",
                                     "char_limit": 20000}},
      "layers": {"<name>": [{"match": {...}, "from": "...", "to": "...",
-                            "reason": "..."}]}}
+                            "reason": "...", "assessment": {...}}]}}
 
 ``reuse_rule``: an approved decision whose rationale matches ``pattern``
 depended on the input context; it is reused only when both the declared text
 input and the alternate input stay within ``char_limit`` (no truncation).
-``layers`` are documented outcome overrides reported as separate figures.
+``layers`` are manual score corrections reported as separate figures. Each
+needs an approved assessment with reviewer, date and source
+(``score_corrections``); anything else is refused.
 
 Assessment store (S4, replaces ``approved``/``proposals``/``reuse_rule``)::
 
@@ -81,6 +85,7 @@ import eval_results as er
 import eval_review as ev
 import eval_store as es
 import matching
+import score_corrections as sc
 
 PAGE_MARKER = re.compile(r"^=== PAGE \d+ ===[ \t]*$", re.MULTILINE)
 
@@ -116,6 +121,57 @@ def load_config(path: Path | None) -> dict:
     return json.loads(path.read_text(encoding="utf-8")) if path else {}
 
 
+# --------------------------------------------------------------------------
+# Approval policy: validated metrics vs explicitly identified legacy reproduction
+# --------------------------------------------------------------------------
+
+LEGACY = "legacy_reproduction"
+APPROVAL_POLICIES = {
+    "validated": ("approvals count only when a person recorded them through an action "
+                  "of the assessment store (eval_store eligibility)"),
+    LEGACY: ("LEGACY REPRODUCTION - approvals as recorded in historical files and "
+             "imports, not validated by the current approval policy; not comparable "
+             "with validated results"),
+}
+# Configuration keys that take approvals from files or the configuration itself.
+FILE_APPROVALS = ("approved", "proposals", "reuse_rule", "layers")
+
+
+def approval_mode(config: dict) -> str:
+    """``validated`` (default) or ``legacy_reproduction`` (explicit ``true`` only)."""
+    flag = config.get(LEGACY, False)
+    if flag is not True and flag is not False:  # a configuration value error, exit 1
+        raise ValueError(f"{LEGACY} must be true or false")
+    return LEGACY if flag else "validated"
+
+
+def check_approval_mode(config: dict) -> str:
+    """Refuse file-based or self-declared approvals outside legacy reproduction."""
+    mode = approval_mode(config)
+    if mode == LEGACY:
+        return mode
+    used = [k for k in FILE_APPROVALS if config.get(k)]
+    if config.get("store") and value_review_mode(config) != "checked":
+        used.append(f"value_reviews: {value_review_mode(config)}")
+    if used:
+        raise ValueError(
+            f"{', '.join(used)}: approvals from files or the configuration are not "
+            "validated. Import them into the assessment store and have the owner confirm "
+            "them (README section 7), or reproduce historical figures explicitly with "
+            f'"{LEGACY}": true')
+    return mode
+
+
+def approval_policy(mode: str) -> dict:
+    return {"mode": mode, "label": APPROVAL_POLICIES[mode]}
+
+
+def result_approval_mode(env: dict) -> str:
+    """Approval mode a saved extraction result was evaluated with (results that
+    predate the policy record none: legacy)."""
+    return (env["configuration"].get("approval_policy") or {}).get("mode", LEGACY)
+
+
 def open_store(dataset_root: Path, config: dict) -> es.AssessmentStore | None:
     return es.AssessmentStore(dataset_root / config["store"]) if config.get("store") else None
 
@@ -126,6 +182,8 @@ def extraction_metrics(env: dict, config: dict,
     out = {"result_run_id": env["run_id"], "component": "extraction",
            "approved": ex.metrics(records),
            "documents": ex.document_results(records)}
+    if result_approval_mode(env) == LEGACY:
+        out["approval_policy"] = approval_policy(LEGACY)
     store_cfg = env["configuration"].get("assessment_store")
     if store_cfg and store_cfg.get("value_reviews") != "checked":
         out["value_reviews"] = {"mode": store_cfg.get("value_reviews"),
@@ -135,6 +193,9 @@ def extraction_metrics(env: dict, config: dict,
         out["provisional"] = {
             "label": "PROVISIONAL - pending (not approved) assessments counted as decided",
             **ex.metrics(ex.provisional(records))}
+    if config.get("layers") and result_approval_mode(env) != LEGACY:
+        raise ValueError("layers in the configuration are self-declared approvals: legacy "
+                         "reproduction only; use store_layers (approved in the store)")
     for name, overrides in config.get("layers", {}).items():
         layered = er.apply_layer(records, name, overrides, require_match=False)
         out.setdefault("layers", {})[name] = {
@@ -151,8 +212,8 @@ def extraction_metrics(env: dict, config: dict,
         out.setdefault("layers", {})[name] = {
             "source": "assessment store", "applied": applied,
             "assessment_status": dict(statuses),
-            "label": ("separate layer; includes NOT approved assessments"
-                      if set(statuses) - {"approved"} else "separate layer"),
+            "not_applied": dict(es.layer_records.not_applied),
+            "label": "separate layer; approved assessments only",
             **ex.metrics(layered)}
     return out
 
@@ -162,6 +223,8 @@ def evaluate_extraction(dataset: dataset_spec.Dataset, batches: list[str], *,
                         scope: str = "extraction_only", config: dict | None = None,
                         batches_dir: Path | None = None) -> tuple[dict, dict]:
     config = config or {}
+    mode = check_approval_mode(config)
+    legacy = mode == LEGACY
     kinds = matching.kinds_for(dataset.fields)
     slots = ex.select_runs(dataset, batches, experiment, batches_dir)
     store = open_store(dataset.root, config)
@@ -170,15 +233,10 @@ def evaluate_extraction(dataset: dataset_spec.Dataset, batches: list[str], *,
             raise ValueError("use either the assessment store or approved/proposals files")
         if store.dataset_id != dataset.dataset_id:
             raise ValueError(f"store belongs to {store.dataset_id!r}")
-        mode = value_review_mode(config)
-        reviews_for = ((lambda doc: es.value_reviews(store, doc)) if mode == "store"
-                       else None)
-        gate = (es.ValueReviewGate(store, value_review_rules(config)) if mode == "checked"
-                else None)
-        records = ex.build_records(dataset, slots, scope=scope, cohort=cohort,
-                                   resolver=es.StoreResolver(store),
-                                   assessment_rules=config.get("assessment_rules"),
-                                   reviews_for=reviews_for, value_review_gate=gate)
+        records = store_records(dataset, slots, store, scope=scope, cohort=cohort,
+                                assessment_rules=config.get("assessment_rules"),
+                                vr_mode=value_review_mode(config),
+                                vr_rules=value_review_rules(config), legacy=legacy)
         cfg = ex.configuration(slots, records, scope, cohort, [config["store"]])
         cfg["assessment_store"] = store_configuration(store, config)
     else:
@@ -189,14 +247,62 @@ def evaluate_extraction(dataset: dataset_spec.Dataset, batches: list[str], *,
         records = ex.build_records(dataset, slots, scope=scope, cohort=cohort,
                                    approved=approved, proposals=proposals,
                                    compatible=reuse_rule(dataset, config.get("reuse_rule")),
-                                   assessment_rules=config.get("assessment_rules"))
+                                   assessment_rules=config.get("assessment_rules"),
+                                   # review files of the dataset: legacy reproduction only
+                                   reviews_for=None if legacy else (lambda doc: {}))
         cfg = ex.configuration(slots, records, scope, cohort,
                                [config[k] for k in ("approved", "proposals") if config.get(k)])
         cfg["reuse_rule"] = config.get("reuse_rule")
-    cfg["layers"] = config.get("layers", {})
+    cfg["layers"] = sc.validate_layers(config.get("layers", {}))
+    cfg["approval_policy"] = approval_policy(mode)
     env = er.envelope("extraction", dataset.fingerprints(), cfg,
                       {"batches": batches, "experiment": experiment}, records)
     return env, extraction_metrics(env, config, store)
+
+
+def store_records(dataset: dataset_spec.Dataset, slots: list[dict], store: es.AssessmentStore,
+                  *, scope: str, cohort: str | None, assessment_rules: str | None,
+                  vr_mode: str, vr_rules: list[str], legacy: bool) -> list[dict]:
+    """Records of ``slots`` scored against the assessment store: the one code
+    path of a fresh evaluation and of ``rescore_extraction``."""
+    reviews_for = ((lambda doc: es.value_reviews(store, doc, legacy=legacy))
+                   if vr_mode == "store" else None)
+    gate = (es.ValueReviewGate(store, vr_rules, legacy=legacy)
+            if vr_mode == "checked" else None)
+    return ex.build_records(dataset, slots, scope=scope, cohort=cohort,
+                            resolver=es.StoreResolver(store, legacy=legacy),
+                            assessment_rules=assessment_rules,
+                            reviews_for=reviews_for, value_review_gate=gate)
+
+
+NOT_RUN_PREFIX = "not processed by production: "
+
+
+def saved_slots(env: dict) -> list[dict]:
+    """The run slots of a saved extraction result, in their original order.
+
+    Rebuilt from the saved records (document, repetition, run folder, batch,
+    attempts, execution state), so a rescore reads exactly the saved responses
+    and never selects runs again.
+    """
+    slots: dict[tuple, dict] = {}
+    for rec in env["records"]:
+        key = (rec["document_id"], rec["repetition"])
+        if key in slots:
+            continue
+        d, execution, error = rec["details"], rec["execution_status"], rec["error"]
+        if execution == "success" or (execution == "invalid_output" and error ==
+                                      ex.EMPTY_OUTPUT_ERROR):
+            status, error = "success", None  # derived again from the response
+        elif execution == "not_run":
+            status, error = "not_processed", (error or "").removeprefix(NOT_RUN_PREFIX)
+        else:
+            status = execution  # invalid_output, technical_failure: kept with the error
+        slots[key] = {"document_id": rec["document_id"], "repetition": rec["repetition"],
+                      "run_dir": rec["result_ref"]["run_dir"], "batch_id": d["batch_id"],
+                      "attempts": d["attempts"], "failed_attempts": d["failed_attempts"],
+                      "status": status, "error": error}
+    return list(slots.values())
 
 
 def value_review_mode(config: dict) -> str:
@@ -215,6 +321,7 @@ def value_review_rules(config: dict) -> list[str]:
 
 def store_configuration(store: es.AssessmentStore, config: dict) -> dict:
     out = {"path": config["store"], "log_fingerprint": store.log_fingerprint(),
+           "origins_fingerprint": store.origins_fingerprint(),
            "versions": len(store.records),
            "assessment_rules": config.get("assessment_rules"),
            "value_reviews": value_review_mode(config),
@@ -224,26 +331,50 @@ def store_configuration(store: es.AssessmentStore, config: dict) -> dict:
     return out
 
 
-def rescore_extraction(env: dict, store: es.AssessmentStore, config: dict) -> tuple[dict, dict]:
-    """Re-resolve saved extraction results against the current store.
+def rescore_extraction(env: dict, store: es.AssessmentStore, config: dict,
+                       dataset: dataset_spec.Dataset) -> tuple[dict, dict]:
+    """Re-evaluate saved extraction results against the current store.
 
-    Deterministic outcomes, eligibility and execution states are kept; no run
-    is repeated. The new envelope records the store state it was resolved with.
-    Value reviews were applied when the results were evaluated (they decide
-    deterministic outcomes); their mode is carried over from the saved
-    configuration, not taken from ``config``.
+    No run is repeated: the saved responses of the result's own slots are
+    scored again through the same code as a fresh evaluation
+    (``store_records``), so semantic decisions *and* value reviews reflect the
+    currently eligible assessments (a revoked approval no longer counts).
+    Under the same configuration and assessment state the result equals a
+    fresh evaluation. The value-review mode and rules are those of the saved
+    result; the approval mode must be the same; the dataset and its references
+    must be unchanged (otherwise evaluate again).
     """
-    records = ex.resolve(env["records"], es.StoreResolver(store))
-    store_cfg = store_configuration(store, config)
-    saved = env["configuration"].get("assessment_store") or {}
+    mode = result_approval_mode(env)
+    if approval_mode(config) != mode:
+        raise ValueError(f"the saved result was evaluated as {mode!r}; rescore it with the "
+                         f"same approval mode ({LEGACY}: {mode == LEGACY})")
+    check_approval_mode(config)
+    now = dataset.fingerprints()
+    if any(now.get(k) != v for k, v in env["dataset"].items()):
+        raise ValueError("the dataset or its references changed since the evaluation; "
+                         "evaluate the saved runs again instead of rescoring")
+    saved_cfg = env["configuration"]
+    saved = saved_cfg.get("assessment_store") or {}
+    vr_mode = saved.get("value_reviews", "dataset")
+    if vr_mode != "checked" and mode != LEGACY:
+        raise ValueError(f"value_reviews {vr_mode!r} of the saved result: legacy only")
+    vr_rules = saved.get("value_review_rules", value_review_rules(config))
+    slots = saved_slots(env)
+    records = store_records(dataset, slots, store, scope=saved_cfg["scope"],
+                            cohort=saved_cfg.get("cohort"),
+                            assessment_rules=config.get("assessment_rules"),
+                            vr_mode=vr_mode, vr_rules=vr_rules, legacy=mode == LEGACY)
+    store_cfg = store_configuration(store, {**config, "value_reviews": vr_mode})
     store_cfg.pop("value_review_rules", None)
-    store_cfg["value_reviews"] = saved.get("value_reviews", "dataset")
-    if "value_review_rules" in saved:
-        store_cfg["value_review_rules"] = saved["value_review_rules"]
-    cfg = {**env["configuration"], "assessment_store": store_cfg,
+    if vr_mode == "checked":
+        store_cfg["value_review_rules"] = vr_rules
+    cfg = {**ex.configuration(slots, records, saved_cfg["scope"], saved_cfg.get("cohort"),
+                              [config["store"]]),
+           "assessment_store": store_cfg,
+           "layers": sc.validate_layers(config.get("layers", {})),
+           "approval_policy": approval_policy(mode),
            "rescored_from": env["run_id"]}
-    new = er.envelope("extraction", env["dataset"], cfg, env["sources"],
-                      records)
+    new = er.envelope("extraction", env["dataset"], cfg, env["sources"], records)
     return new, extraction_metrics(new, config, store)
 
 
@@ -270,8 +401,8 @@ def compare_results(baseline: dict, candidate: dict, settings: dict | None = Non
             if env["dataset"]["dataset_id"] != store.dataset_id:
                 raise ValueError(f"store belongs to {store.dataset_id!r}, results to "
                                  f"{env['dataset']['dataset_id']!r}")
-        baseline = rescore_extraction(baseline, store, rescore_config)[0]
-        candidate = rescore_extraction(candidate, store, rescore_config)[0]
+        baseline = rescore_extraction(baseline, store, rescore_config, dataset)[0]
+        candidate = rescore_extraction(candidate, store, rescore_config, cand_ds)[0]
     taxonomies = unsupported = None
     filenames: dict[str, str] = {}
     for ds in (cand_ds, dataset):
@@ -375,6 +506,14 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--queue", type=Path, required=True)
     p.add_argument("--dataset", type=Path, required=True)
     p.add_argument("--config", type=Path, required=True)
+    p = sub.add_parser("review-confirmations")
+    p.add_argument("--dataset", type=Path, required=True)
+    p.add_argument("--config", type=Path, required=True)
+    p.add_argument("--out", type=Path, required=True)
+    p = sub.add_parser("review-confirm")
+    p.add_argument("confirmations", type=Path)
+    p.add_argument("--dataset", type=Path, required=True)
+    p.add_argument("--config", type=Path, required=True)
     p = sub.add_parser("compare")
     p.add_argument("baseline", type=Path)
     p.add_argument("candidate", type=Path)
@@ -399,13 +538,15 @@ def main(argv: list[str] | None = None) -> int:
             print(f"refused: {msg}", file=sys.stderr)
         return 2 if art["status"] == "refused" else 0
 
-    if args.command in ("rescore", "review-queue", "review-apply"):
+    if args.command in ("rescore", "review-queue", "review-apply", "review-confirmations",
+                        "review-confirm"):
         config = load_config(args.config)
         store = open_store(args.dataset.resolve(), config)
         if store is None:
             parser.error("the config names no assessment store")
         if args.command == "rescore":
-            env, result = rescore_extraction(er.read(args.results), store, config)
+            env, result = rescore_extraction(er.read(args.results), store, config,
+                                             dataset_spec.load(args.dataset.resolve()))
             write_outputs(args.out, env, result)
             print(f"{env['run_id']}: rescored -> {args.out}")
         elif args.command == "review-queue":
@@ -413,6 +554,15 @@ def main(argv: list[str] | None = None) -> int:
             ev.write_queue(queue, args.out)
             print(f"{queue['summary']['items']} items, {queue['summary']['slots']} slots "
                   f"-> {args.out}")
+        elif args.command == "review-confirmations":
+            rows = ev.confirmation_sheet(store)
+            path = ev.write_confirmation_sheet(rows, args.out)
+            print(f"{len(rows)} imported approved decisions to confirm or leave -> {path}")
+        elif args.command == "review-confirm":
+            report = ev.apply_confirmations(store, ev.read_confirmations(args.confirmations))
+            json.dump(report, sys.stdout, ensure_ascii=False, indent=1, sort_keys=True)
+            print()
+            return 1 if report["by_result"].get("error") else 0
         else:
             queue = json.loads(args.queue.read_text(encoding="utf-8"))
             report = ev.apply_decisions(store, ev.read_decisions(args.decisions), queue)

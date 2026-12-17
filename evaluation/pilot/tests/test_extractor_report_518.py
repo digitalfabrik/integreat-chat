@@ -1,4 +1,4 @@
-"""Exercise the real comparator on miniature, offline E2 datasets."""
+"""Exercise the real comparator on miniature, offline datasets in the pilot layout."""
 import csv
 import json
 import subprocess
