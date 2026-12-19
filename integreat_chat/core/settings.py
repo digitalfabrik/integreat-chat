@@ -87,11 +87,11 @@ INTEGREAT_REGIONS = {
 }
 
 # Configuration Variables for answer service
-LANGUAGE_CLASSIFICATION_MODEL = "verdigado-pro"
+LANGUAGE_CLASSIFICATION_MODEL = "verdigado-think"
 
 # Default reasoning effort sent per model, unless a prompt sets its own.
 LLM_REASONING_EFFORT = {
-    "verdigado-pro": "low",
+    "verdigado-think": "low",
 }
 
 BESCHEID_OCR = {
@@ -113,16 +113,16 @@ TRANSLATION_MODEL_SUPPORTED_LANGUAGES = [
 
 RAG_SCORE_THRESHOLD = 0.1
 RAG_MAX_PAGES = 3
-RAG_MODEL = "verdigado-pro"
+RAG_MODEL = "verdigado-think"
 RAG_RELEVANCE_CHECK = (
         config["MAIN"].get("RAG_RELEVANCE_CHECK", "True")
     ) == "True"
 RAG_HUMAN_REQUEST_CHECK = (
         config["MAIN"].get("RAG_HUMAN_REQUEST_CHECK", "True")
     ) == "True"
-RAG_RELEVANCE_CHECK_MODEL = "verdigado-pro"
+RAG_RELEVANCE_CHECK_MODEL = "verdigado-think"
 RAG_QUERY_OPTIMIZATION = True
-RAG_QUERY_OPTIMIZATION_MODEL = "verdigado-pro"
+RAG_QUERY_OPTIMIZATION_MODEL = "verdigado-think"
 RAG_CONTEXT_MAX_LENGTH = 60000
 RAG_SUPPORTED_LANGUAGES = ["en", "de"]
 RAG_FALLBACK_LANGUAGE = "en"
@@ -163,7 +163,7 @@ BESCHEID_MAX_IMAGES = 10
 BESCHEID_MAX_PDF_PAGES = 10
 BESCHEID_MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 BESCHEID_PAGE_ORDERING = "off"
-BESCHEID_CLASSIFICATION_MODEL = "verdigado-pro"
+BESCHEID_CLASSIFICATION_MODEL = "verdigado-think"
 # Extract structured key details (authority, deadline, ...) with an extra
 # LLM call after classification. Off by default.
 BESCHEID_EXTRACTION_ENABLED = False
