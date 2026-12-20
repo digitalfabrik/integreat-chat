@@ -1298,18 +1298,28 @@
         els.progress.style.display = "block";
     }
 
-    function setProgress({ index, stage, status, seconds, label }) {
-        const completed = (status === "done" ? index : index - 1);
-        const pct = Math.max(0, Math.min(TOTAL_STAGES, completed)) / TOTAL_STAGES * 100;
+    // Translation and classification run in parallel, so stages can
+    // finish out of order: progress is the number of finished stages.
+    const stageProgress = { active: new Set(), done: new Set() };
+
+    function setProgress({ stage, status, seconds, label }) {
+        if (status === "done") {
+            stageProgress.active.delete(stage);
+            stageProgress.done.add(stage);
+        } else {
+            stageProgress.active.add(stage);
+        }
+        const completed = stageProgress.done.size;
+        const pct = Math.min(TOTAL_STAGES, completed) / TOTAL_STAGES * 100;
         els.progressBar.hidden = false;
         els.progressBarFill.style.width = pct + "%";
-        els.progressBar.classList.toggle("indeterminate", status === "started" || status === "progress");
+        els.progressBar.classList.toggle("indeterminate", stageProgress.active.size > 0);
         els.progressBar.setAttribute("aria-valuenow", String(Math.round(pct)));
 
         const name = STAGE_NAMES[stage] || stage;
         const bits = [`${name}…`];
         if (status === "started" || status === "progress") {
-            bits.push(`stage ${index}/${TOTAL_STAGES}`);
+            bits.push(`${completed}/${TOTAL_STAGES} stages done`);
         } else if (status === "done" && seconds != null) {
             bits.push(`done in ~${seconds}s`);
         }
@@ -1326,6 +1336,8 @@
     }
 
     function resetProgressUI() {
+        stageProgress.active = new Set();
+        stageProgress.done = new Set();
         els.progressBarFill.style.width = "0%";
         els.progressBar.classList.remove("indeterminate");
         els.progressBar.hidden = true;
@@ -1434,7 +1446,6 @@
                 if (msg.event === "stage" && msg.data) {
                     elapsed = Math.round((performance.now() - started) / 1000);
                     setProgress({
-                        index: msg.data.index,
                         stage: msg.data.stage,
                         status: msg.data.status,
                         seconds: msg.data.seconds,
