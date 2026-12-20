@@ -1508,6 +1508,67 @@ class AnalyzeEndpointTest(TestCase):
         self.assertIn("translated-0-0", body["pages"][0]["translated_html"])
         self.assertIn("translated-0-1", body["pages"][0]["translated_html"])
 
+    @mock.patch("integreat_chat.bescheidcheck.services.ocr.convert_page")
+    def test_translation_and_classification_run_concurrently(self, mock_convert):
+        """
+        Translation and classification only depend on the OCR output, so
+        they must overlap: each mock below waits until the other has
+        started, which would time out if they ran one after the other.
+        """
+        mock_convert.side_effect = lambda *a, **kw: _fake_ocr_page(kw.get("page_no", 1))
+        events_holder: dict = {}
+
+        def _events() -> tuple[asyncio.Event, asyncio.Event]:
+            if "events" not in events_holder:
+                events_holder["events"] = (asyncio.Event(), asyncio.Event())
+            return events_holder["events"]
+
+        async def fake_classify(text, session=None):
+            translate_started, classify_started = _events()
+            classify_started.set()
+            await asyncio.wait_for(translate_started.wait(), timeout=2)
+            return {"type": "dublin_decision", "confidence": 0.9, "reason": "t"}
+
+        def fake_translate(pages, *args, **kwargs):
+            async def _gen():
+                translate_started, classify_started = _events()
+                translate_started.set()
+                await asyncio.wait_for(classify_started.wait(), timeout=2)
+                async for para in _fake_paragraph_stream(pages):
+                    yield para
+
+            return _gen()
+
+        with (
+            mock.patch(
+                "integreat_chat.bescheidcheck.services.classification.classify_bescheid",
+                new=fake_classify,
+            ),
+            mock.patch(
+                "integreat_chat.bescheidcheck.services.translation.translate_document_stream",
+                new=fake_translate,
+            ),
+            mock.patch(
+                "integreat_chat.bescheidcheck.services.counselor.counseling_question",
+                new=mock.AsyncMock(return_value=None),
+            ),
+            mock.patch(
+                "integreat_chat.bescheidcheck.services.explanation.get_explanation",
+                new=mock.AsyncMock(return_value=None),
+            ),
+        ):
+            res = self._post_analyze(
+                [self._upload_helper()], region="region-slug-1", language="en"
+            )
+            events = _drain_sse_response(res)
+
+        result = next(e["data"] for e in events if e["event"] == "result")
+        self.assertEqual(result["classification"]["type"], "dublin_decision")
+        self.assertEqual(
+            len([e for e in events if e["event"] == "translation"]), 2
+        )
+        self.assertIn("translated-0-0", result["pages"][0]["translated_html"])
+
     def test_unknown_region_is_json_not_stream(self):
         """
         Early input-validation failures keep the old JSON semantics

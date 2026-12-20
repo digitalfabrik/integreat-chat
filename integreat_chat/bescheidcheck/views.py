@@ -21,6 +21,7 @@ round trip — the UI posts the question to the existing
 summary of the question is produced.
 """
 
+import asyncio
 import json
 import logging
 import os
@@ -29,6 +30,8 @@ import secrets
 import shutil
 import tempfile
 import time
+from collections.abc import AsyncIterator
+from contextlib import aclosing
 
 import aiohttp
 from asgiref.sync import sync_to_async
@@ -312,6 +315,230 @@ def _stage_event(payload: dict) -> str:
     return sse_event("stage", payload)
 
 
+async def _merge_streams(*streams: AsyncIterator[str]) -> AsyncIterator[str]:
+    """
+    Run several async generators concurrently and yield their items in
+    the order they are produced.
+
+    Exceptions from a stream propagate to the consumer. If the consumer
+    stops early (e.g. the client disconnects), all streams are cancelled.
+    """
+    queue: asyncio.Queue = asyncio.Queue()
+    finished = object()
+
+    async def pump(stream: AsyncIterator[str]) -> None:
+        try:
+            async with aclosing(stream):
+                async for item in stream:
+                    await queue.put(item)
+        finally:
+            queue.put_nowait(finished)
+
+    tasks = [asyncio.create_task(pump(stream)) for stream in streams]
+    try:
+        remaining = len(tasks)
+        while remaining:
+            item = await queue.get()
+            if item is finished:
+                remaining -= 1
+                continue
+            yield item
+        for task in tasks:
+            await task
+    finally:
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+
+
+async def _translate_stream(
+    ocr_pages: list,
+    source_language: str,
+    target_language: str,
+    stages: dict[str, float],
+    state: dict,
+) -> AsyncIterator[str]:
+    """
+    Translation stage: stream one ``translation`` event per paragraph.
+
+    Stores the rebuilt pages in ``state["translated_pages"]``; falls back
+    to the original text if the translation fails.
+    """
+    t0 = time.monotonic()
+    pages_html = [page.html for page in ocr_pages]
+    yield _stage_event({"stage": "translate", "index": 2, "status": "started"})
+    translations_by_page: list[dict] = [{} for _ in pages_html]
+    paragraphs_done = 0
+    try:
+        async for para in translation.translate_document_stream(
+            pages_html,
+            source_language=source_language,
+            target_language=target_language,
+        ):
+            page_idx = para["page"]
+            para_id = para["para_id"]
+            html = sanitize_html(para["html"])
+            translations_by_page[page_idx][para_id] = html
+            paragraphs_done += 1
+            yield sse_event(
+                "translation",
+                {
+                    "page": page_idx,
+                    "paragraph_id": para_id,
+                    "html": html,
+                },
+            )
+        translated_pages = [
+            (
+                translation._rebuild_page_html(pages_html[i], trans)
+                if trans
+                else pages_html[i]
+            )
+            for i, trans in enumerate(translations_by_page)
+        ]
+    except Exception:
+        LOGGER.exception("Translation stage failed; using original text")
+        translated_pages = list(pages_html)
+    state["translated_pages"] = translated_pages
+
+    tr_elapsed = round(time.monotonic() - t0, 2)
+    stages["translate"] = tr_elapsed
+    LOGGER.info(
+        "analyze: translation finished in %.2fs (pages=%s "
+        "source=%s target=%s streamed=%s)",
+        tr_elapsed,
+        len(translated_pages),
+        source_language,
+        target_language,
+        paragraphs_done,
+    )
+    yield _stage_event(
+        {
+            "stage": "translate",
+            "index": 2,
+            "status": "done",
+            "pages": len(translated_pages),
+            "paragraphs": paragraphs_done,
+            "seconds": tr_elapsed,
+        }
+    )
+
+
+async def _classify_stream(
+    ocr_pages: list,
+    region_slug: str,
+    target_language: str,
+    stages: dict[str, float],
+    state: dict,
+) -> AsyncIterator[str]:
+    """
+    Classification stage plus everything that depends on its result:
+    the optional extraction, the explanation lookup and the counseling
+    question.
+
+    Stores ``cls_result``, ``extracted_data``, ``explanation`` and
+    ``counseling`` in ``state``.
+    """
+    t0 = time.monotonic()
+    yield _stage_event({"stage": "classify", "index": 3, "status": "started"})
+    full_text = ""
+    try:
+        full_text = _extract_all_text(ocr_pages)
+        LOGGER.info("analyze: classification input is %s chars", len(full_text))
+        async with aiohttp.ClientSession() as session:
+            cls_result = await classification.classify_bescheid(
+                full_text, session=session
+            )
+    except Exception:
+        LOGGER.exception("Classification stage failed")
+        cls_result = {
+            "type": "unsupported",
+            "confidence": 0.0,
+            "reason": (
+                "Classification failed. The document could not be "
+                "typed, so a specific counseling lookup was not run. "
+                "Please try again or contact your local counseling "
+                "office directly."
+            ),
+        }
+    state["cls_result"] = cls_result
+    cls_elapsed = round(time.monotonic() - t0, 2)
+    stages["classify"] = cls_elapsed
+    LOGGER.info(
+        "analyze: classification finished in %.2fs (type=%s confidence=%s)",
+        cls_elapsed,
+        cls_result.get("type"),
+        cls_result.get("confidence"),
+    )
+    yield _stage_event(
+        {
+            "stage": "classify",
+            "index": 3,
+            "status": "done",
+            "type": cls_result.get("type"),
+            "confidence": cls_result.get("confidence"),
+            "seconds": cls_elapsed,
+        }
+    )
+
+    # Optional stage, see ``settings.BESCHEID_EXTRACTION_ENABLED``.
+    extracted_data: dict = {}
+    if settings.BESCHEID_EXTRACTION_ENABLED:
+        t0 = time.monotonic()
+        yield _stage_event({"stage": "extraction", "index": 4, "status": "started"})
+
+        extracted_data = await extraction.extract_structured_data(
+            document_text=full_text,
+            bescheid_type=cls_result.get("type", "unsupported"),
+            model=settings.BESCHEID_CLASSIFICATION_MODEL,
+        )
+
+        extraction_elapsed = round(time.monotonic() - t0, 2)
+        stages["extraction"] = extraction_elapsed
+
+        LOGGER.info(
+            "analyze: extraction finished in %.2fs",
+            extraction_elapsed,
+        )
+
+        yield _stage_event(
+            {
+                "stage": "extraction",
+                "index": 4,
+                "status": "done",
+                "seconds": extraction_elapsed,
+            }
+        )
+    state["extracted_data"] = extracted_data
+
+    try:
+        bescheid_explanation = await explanation.get_explanation(
+            cls_result.get("type", "unsupported"),
+            target_language=target_language,
+        )
+    except Exception:
+        LOGGER.exception("Explanation lookup failed")
+        bescheid_explanation = None
+    state["explanation"] = bescheid_explanation
+    if bescheid_explanation is not None:
+        yield sse_event("explanation", bescheid_explanation)
+
+    counseling = None
+    try:
+        counseling = await counselor.counseling_question(
+            bescheid_type=cls_result.get("type", "unsupported"),
+            target_language=target_language,
+        )
+    except Exception:
+        LOGGER.exception("Building the counseling question failed")
+        counseling = None
+    if counseling is not None:
+        counseling["region"] = region_slug
+    state["counseling"] = counseling
+    if counseling is not None:
+        yield sse_event("counseling", counseling)
+
+
 async def _analyze_stream(
     files: list, region_slug: str, target_language: str, tmpdir: str
 ):
@@ -372,8 +599,6 @@ async def _analyze_stream(
             }
         )
 
-        pages_html = [page.html for page in ocr_pages]
-
         yield sse_event(
             "pages",
             {
@@ -389,158 +614,27 @@ async def _analyze_stream(
             },
         )
 
-        t0 = time.monotonic()
+        # Translation and classification use different models/GPUs and
+        # only depend on the OCR output, so both run concurrently and
+        # their events are interleaved as they arrive.
         source_language = "de"
-        yield _stage_event({"stage": "translate", "index": 2, "status": "started"})
-        translations_by_page: list[dict] = [{} for _ in pages_html]
-        paragraphs_done = 0
-        try:
-            async for para in translation.translate_document_stream(
-                pages_html,
-                source_language=source_language,
-                target_language=target_language,
-            ):
-                page_idx = para["page"]
-                para_id = para["para_id"]
-                html = sanitize_html(para["html"])
-                translations_by_page[page_idx][para_id] = html
-                paragraphs_done += 1
-                yield sse_event(
-                    "translation",
-                    {
-                        "page": page_idx,
-                        "paragraph_id": para_id,
-                        "html": html,
-                    },
-                )
-            translated_pages = [
-                (
-                    translation._rebuild_page_html(pages_html[i], trans)
-                    if trans
-                    else pages_html[i]
-                )
-                for i, trans in enumerate(translations_by_page)
-            ]
-        except Exception:
-            LOGGER.exception("Translation stage failed; using original text")
-            translated_pages = list(pages_html)
+        translate_state: dict = {}
+        classify_state: dict = {}
+        async for event in _merge_streams(
+            _translate_stream(
+                ocr_pages, source_language, target_language, stages, translate_state
+            ),
+            _classify_stream(
+                ocr_pages, region_slug, target_language, stages, classify_state
+            ),
+        ):
+            yield event
 
-        tr_elapsed = round(time.monotonic() - t0, 2)
-        stages["translate"] = tr_elapsed
-        LOGGER.info(
-            "analyze: translation finished in %.2fs (pages=%s "
-            "source=%s target=%s streamed=%s)",
-            tr_elapsed,
-            len(translated_pages),
-            source_language,
-            target_language,
-            paragraphs_done,
-        )
-        yield _stage_event(
-            {
-                "stage": "translate",
-                "index": 2,
-                "status": "done",
-                "pages": len(translated_pages),
-                "paragraphs": paragraphs_done,
-                "seconds": tr_elapsed,
-            }
-        )
-
-        t0 = time.monotonic()
-        yield _stage_event({"stage": "classify", "index": 3, "status": "started"})
-        try:
-            full_text = _extract_all_text(ocr_pages)
-            LOGGER.info("analyze: classification input is %s chars", len(full_text))
-            async with aiohttp.ClientSession() as session:
-                cls_result = await classification.classify_bescheid(
-                    full_text, session=session
-                )
-        except Exception:
-            LOGGER.exception("Classification stage failed")
-            cls_result = {
-                "type": "unsupported",
-                "confidence": 0.0,
-                "reason": (
-                    "Classification failed. The document could not be "
-                    "typed, so a specific counseling lookup was not run. "
-                    "Please try again or contact your local counseling "
-                    "office directly."
-                ),
-            }
-        cls_elapsed = round(time.monotonic() - t0, 2)
-        stages["classify"] = cls_elapsed
-        LOGGER.info(
-            "analyze: classification finished in %.2fs (type=%s confidence=%s)",
-            cls_elapsed,
-            cls_result.get("type"),
-            cls_result.get("confidence"),
-        )
-        yield _stage_event(
-            {
-                "stage": "classify",
-                "index": 3,
-                "status": "done",
-                "type": cls_result.get("type"),
-                "confidence": cls_result.get("confidence"),
-                "seconds": cls_elapsed,
-            }
-        )
-
-        # Optional stage, see ``settings.BESCHEID_EXTRACTION_ENABLED``.
-        extracted_data: dict = {}
-        if settings.BESCHEID_EXTRACTION_ENABLED:
-            t0 = time.monotonic()
-            yield _stage_event(
-                {"stage": "extraction", "index": 4, "status": "started"}
-            )
-
-            extracted_data = await extraction.extract_structured_data(
-                document_text=full_text,
-                bescheid_type=cls_result.get("type", "unsupported"),
-                model=settings.BESCHEID_CLASSIFICATION_MODEL,
-            )
-
-            extraction_elapsed = round(time.monotonic() - t0, 2)
-            stages["extraction"] = extraction_elapsed
-
-            LOGGER.info(
-                "analyze: extraction finished in %.2fs",
-                extraction_elapsed,
-            )
-
-            yield _stage_event(
-                {
-                    "stage": "extraction",
-                    "index": 4,
-                    "status": "done",
-                    "seconds": extraction_elapsed,
-                }
-            )
-
-        try:
-            bescheid_explanation = await explanation.get_explanation(
-                cls_result.get("type", "unsupported"),
-                target_language=target_language,
-            )
-        except Exception:
-            LOGGER.exception("Explanation lookup failed")
-            bescheid_explanation = None
-        if bescheid_explanation is not None:
-            yield sse_event("explanation", bescheid_explanation)
-
-        counseling = None
-        try:
-            counseling = await counselor.counseling_question(
-                bescheid_type=cls_result.get("type", "unsupported"),
-                target_language=target_language,
-            )
-        except Exception:
-            LOGGER.exception("Building the counseling question failed")
-            counseling = None
-        if counseling is not None:
-            counseling["region"] = region_slug
-            yield sse_event("counseling", counseling)
+        translated_pages = translate_state["translated_pages"]
+        cls_result = classify_state["cls_result"]
+        extracted_data = classify_state["extracted_data"]
+        bescheid_explanation = classify_state["explanation"]
+        counseling = classify_state["counseling"]
 
         total_elapsed = round(time.monotonic() - start, 2)
         LOGGER.info(
