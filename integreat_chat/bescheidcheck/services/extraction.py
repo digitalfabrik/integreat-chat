@@ -51,6 +51,10 @@ _EXTRACTION_SCHEMA = {
             },
             "required_action": {
                 "type": ["string", "null"],
+                "description": (
+                    "One plain, readable text string, not a JSON list or "
+                    "object; separate several items with '; '. Null if none."
+                ),
             },
             "requested_documents": {
                 "type": "array",
@@ -58,12 +62,27 @@ _EXTRACTION_SCHEMA = {
             },
             "deadline_detected": {
                 "type": "boolean",
+                "description": (
+                    "True for an explicit action deadline, including an "
+                    "immediate duty and an optional right that may be "
+                    "exercised until a stated date or event."
+                ),
             },
             "deadline_date": {
                 "type": ["string", "null"],
+                "description": (
+                    "YYYY-MM-DD only for a calendar date explicitly set as the "
+                    "time limit for a separate action. Not the date of an "
+                    "appointment the recipient must attend or act at. Null "
+                    "for immediate, relative or event-based deadlines."
+                ),
             },
             "deadline_text": {
                 "type": ["string", "null"],
+                "description": (
+                    "One plain, readable text string, not a JSON list or "
+                    "object; separate several items with '; '. Null if none."
+                ),
             },
             "consequences": {
                 "type": "array",
@@ -71,9 +90,28 @@ _EXTRACTION_SCHEMA = {
             },
             "appointment": {
                 "type": ["string", "null"],
+                "description": (
+                    "One plain, readable text string, not a JSON list or "
+                    "object; separate several items with '; '. Null if none."
+                ),
             },
             "legal_procedure": {
                 "type": ["string", "null"],
+                "description": (
+                    "The administrative or legal procedure in which the "
+                    "document is issued, as explicitly identified by its "
+                    "wording, and, if explicitly identified, an available "
+                    "legal remedy with its material conditions, separated by "
+                    "'; '. Several explicitly identified procedures are each "
+                    "returned with their subject. The document's own title or "
+                    "notice type is not a procedure, nor is a court judgement "
+                    "the document is based on. Do not present a "
+                    "hypothetical future procedure as the current procedure. "
+                    "Preserve the document's wording. "
+                    "Do not infer it from the application type, the "
+                    "classified type or taxonomy. "
+                    "Return null if neither is explicitly identified."
+                ),
             },
             "risk_level": {
                 "type": ["string", "null"],
