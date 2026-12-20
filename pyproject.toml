@@ -12,13 +12,12 @@ requires-python = ">=3.13"
 keywords = [
   "Integreat"
 ]
-license = {text = "Apache 2.0 License"}
+license = "Apache-2.0"
 classifiers = [
     "Environment :: Web Environment",
     "Framework :: Django",
     "Intended Audience :: Developers",
     "Intended Audience :: System Administrators",
-    "License :: OSI Approved :: Apache Software License",
     "Natural Language :: English",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
