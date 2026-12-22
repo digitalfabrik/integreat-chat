@@ -691,6 +691,50 @@ class TestResume:
             run(root, dataset, adapter)  # stale lock: reported and replaced
         assert log_events(root, "stale_lock_removed")
 
+    def test_resume_with_relative_root_records_resolvable_run_dirs(
+            self, ds_root, llm, monkeypatch):
+        # Regression: an extractor run resumed through a path relative to the
+        # current directory recorded run_dir relative to that directory;
+        # eval_extraction resolves run_dir against the dataset root, so the
+        # resumed slots became invalid outputs.
+        with prod_settings(server(llm)):
+            c = cfg(ds_root, "extractor", documents=["D1", "D4"],
+                    output={"execution_id": "xrel"})
+            dataset = dataset_spec.load(ds_root)
+            adapter = runner.production_adapter(c)
+            root = runner.create(c, dataset, adapter)
+            with pytest.raises(Crash):
+                run(root, dataset, CrashingAdapter(adapter, "D4", after=False))
+            # As in `cd <project>; bceval resume <relative path>`: the current
+            # directory is not the dataset root.
+            cwd = ds_root.parent
+            monkeypatch.chdir(cwd)
+            relative = Path(os.path.relpath(root, cwd))
+            assert not relative.is_absolute() and not (ds_root / relative).exists()
+            counts = run(relative, dataset, adapter)
+        assert counts["done"] == 1 and counts["skipped_done"] == 1
+        assert llm.count("extraction") == 2  # D1 not requested again
+        rows = runner._read_csv(root / "status.csv")
+        assert [r["document_id"] for r in rows] == ["D1", "D4"]
+        for row in rows:
+            assert (dataset.root / row["run_dir"] / "response.json").is_file(), row["run_dir"]
+        env, _ = evaluate.evaluate_extraction(dataset, ["xrel"])
+        assert {r["execution_status"] for r in env["records"]} == {"success"}
+        assert all(rc.get("model") for rc in env["configuration"]["run_configurations"])
+
+    def test_run_dir_is_independent_of_the_current_directory(self, tmp_path, monkeypatch):
+        ds = tmp_path / "ds"
+        folder = ds / "runs" / "batches" / "b" / "attempts" / "D1_r1_a1"
+        folder.mkdir(parents=True)
+        monkeypatch.chdir(tmp_path)
+        expected = "runs/batches/b/attempts/D1_r1_a1"
+        assert runner._run_dir(folder, ds) == expected
+        assert runner._run_dir(Path("ds/runs/batches/b/attempts/D1_r1_a1"), ds) == expected
+        assert runner._run_dir(Path("ds/runs/../runs/batches/b/attempts/D1_r1_a1"),
+                               Path("ds")) == expected
+        outside = tmp_path / "other" / "D1_r1_a1"
+        assert runner._run_dir(Path("other/D1_r1_a1"), ds) == str(outside)
+
     def test_changed_input_or_configuration_refuses_resume(self, ds_root, llm):
         with prod_settings(server(llm)):
             _, dataset, adapter, root = self._setup(ds_root, llm)

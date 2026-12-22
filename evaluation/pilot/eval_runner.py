@@ -930,7 +930,14 @@ class OcrAdapter:
 
 
 def _run_dir(folder: Path, dataset_root: Path) -> str:
-    """Run folder as ``eval_extraction`` resolves it (relative to the dataset root)."""
+    """Run folder as ``eval_extraction`` resolves it (relative to the dataset root).
+
+    Both paths are made absolute first: a run resumed with a relative root
+    (``bceval resume runs/...``) must not record a path relative to the current
+    directory, which ``eval_extraction`` would resolve against the dataset root.
+    """
+    folder = Path(os.path.abspath(folder))
+    dataset_root = Path(os.path.abspath(dataset_root))
     return (str(folder.relative_to(dataset_root)) if folder.is_relative_to(dataset_root)
             else str(folder))
 

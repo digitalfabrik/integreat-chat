@@ -352,6 +352,35 @@ class TestCompatibility(unittest.TestCase):
         strict = ecmp.compare(b, c, {**FAST, "variables": ["model"], "strict_variables": True})
         self.assertEqual(strict["status"], "refused")
 
+    def test_run_configuration_without_values_is_not_a_difference(self):
+        # A record without a readable run.json carries a run configuration whose
+        # values are all None; it is no second configuration of the run.
+        missing = {"model": None, "prompt_template_sha256": None}
+        b, c = self.base(cand_config={"run_configurations": [
+            {"model": "m2", "prompt_template_sha256": "p1"}, missing]})
+        art = ecmp.compare(b, c, {**FAST, "variables": ["model"], "strict_variables": True})
+        v = self.verdicts(art)
+        self.assertEqual(art["status"], "compatible")
+        self.assertEqual(v["experimental.model"], "intentional")
+        self.assertNotIn("experimental.prompt", v)
+        self.assertEqual(v["run_configuration_records.candidate"], "warning")
+        self.assertNotIn("run_configuration_records.baseline", v)
+        self.assertTrue(any("without recorded values" in w
+                            for w in art["compatibility"]["warnings"]))
+        self.assertEqual(ecmp.missing_run_configurations(c), 1)
+        self.assertEqual(ecmp.missing_run_configurations(b), 0)
+
+    def test_partially_recorded_run_configuration_is_still_compared(self):
+        # Only entries without any value are ignored: a recorded difference next
+        # to a missing value is still refused under strict variables.
+        b, c = self.base(cand_config={"run_configurations": [
+            {"model": "m1", "prompt_template_sha256": "p1"},
+            {"model": None, "prompt_template_sha256": "p2"}]})
+        art = ecmp.compare(b, c, {**FAST, "variables": ["model"], "strict_variables": True})
+        self.assertEqual(art["status"], "refused")
+        self.assertIn("experimental.prompt", " ".join(art["compatibility"]["incompatibilities"]))
+        self.assertEqual(ecmp.missing_run_configurations(c), 0)
+
     def test_declared_variable_not_recorded_rests_on_the_declaration(self):
         b, c = self.base()
         art = ecmp.compare(b, c, {**FAST, "variables": ["input"], "declared": {
