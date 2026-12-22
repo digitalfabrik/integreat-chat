@@ -721,7 +721,9 @@ def scope_section(loaded: dict, settings: dict) -> list[str]:
             continue
         cfg = sec["env"]["configuration"]
         for rc in cfg.get("run_configurations") or [cfg.get("model_configuration") or {}]:
-            row = [sec["name"], rc.get("model"), rc.get("commit", "")[:12],
+            if not any(v is not None for v in rc.values()):
+                continue  # a record without a readable run.json records no configuration
+            row = [sec["name"], rc.get("model"), (rc.get("commit") or "")[:12],
                    (rc.get("prompt_template_sha256") or "")[:12],
                    (rc.get("schema_sha256") or "")[:12],
                    rc.get("experiment") or rc.get("document_type_source") or ""]

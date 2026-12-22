@@ -199,11 +199,29 @@ def _component_config(env: dict) -> dict[str, object]:
     cfg = env["configuration"].get(COMPONENT_CONFIG[env["component"]])
     if isinstance(cfg, list):
         merged: dict[str, set] = defaultdict(set)
-        for item in cfg:
+        for item in _recorded_run_configurations(cfg):
             for k, v in _flatten(item).items():
                 merged[k].add(er.canonical(v))
         return {k: [json.loads(v) for v in sorted(vals)] for k, vals in merged.items()}
     return _flatten(cfg) if cfg is not None else {}
+
+
+def _recorded_run_configurations(cfg: list) -> list:
+    """Run configurations that record at least one value.
+
+    A record whose run folder has no readable ``run.json`` (for example an
+    attempt whose files are missing) carries a run configuration with every
+    value ``None``. It records no configuration, so it is not a second,
+    different configuration of the run; ``missing_run_configurations`` counts it.
+    """
+    return [item for item in cfg
+            if not isinstance(item, dict) or any(v is not None for v in item.values())]
+
+
+def missing_run_configurations(env: dict) -> int:
+    """Number of run-configuration entries without any recorded value."""
+    cfg = env["configuration"].get(COMPONENT_CONFIG[env["component"]])
+    return len(cfg) - len(_recorded_run_configurations(cfg)) if isinstance(cfg, list) else 0
 
 
 def execution_modes(env: dict) -> list[str]:
@@ -378,6 +396,14 @@ def check_compatibility(baseline: dict, candidate: dict, settings: dict | None =
                              "as the compared variable"))
 
     # Experimental differences.
+    for side, env in (("baseline", baseline), ("candidate", candidate)):
+        missing = missing_run_configurations(env)
+        if missing:
+            checks.append(_check(f"run_configuration_records.{side}", "experimental",
+                                 "warning", missing, None,
+                                 f"{side}: {missing} run-configuration entr"
+                                 f"{'y' if missing == 1 else 'ies'} without recorded values "
+                                 "(records without a readable run.json) ignored"))
     fb, fc = _component_config(baseline), _component_config(candidate)
     diffs: dict[str, list] = defaultdict(list)
     for path in sorted(set(fb) | set(fc)):

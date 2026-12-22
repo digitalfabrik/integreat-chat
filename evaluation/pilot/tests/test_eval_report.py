@@ -550,6 +550,44 @@ class TestCompleteness(ReportCase):
         self.assertIn("Baseline n/d", md)
 
 
+class TestMissingRunConfiguration(ReportCase):
+    """Regression: a result set with a record whose run folder has no readable
+    run.json (run configuration values all None) crashed the scope section."""
+
+    def setUp(self):
+        super().setUp()
+        ds_root = self.tmp / "ds"
+        batches = ds_root / "runs" / "batches"
+        shutil.copytree(batches / "batch_syn_ext", batches / "batch_syn_missing")
+        status = batches / "batch_syn_missing" / "status.csv"
+        rows = list(csv.DictReader(io.StringIO(status.read_text(encoding="utf-8"))))
+        rows[0]["run_dir"] = "runs/extractor_b1/missing_attempt"
+        out = io.StringIO()
+        writer = csv.DictWriter(out, fieldnames=list(rows[0]), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+        status.write_text(out.getvalue(), encoding="utf-8")
+        env, met = evaluate.evaluate_extraction(dsp.load(ds_root), ["batch_syn_missing"],
+                                                config=CONFIG)
+        configs = env["configuration"]["run_configurations"]
+        self.assertTrue(any(all(v is None for v in rc.values()) for rc in configs))
+        self.assertTrue(any(rc.get("model") for rc in configs))
+        evaluate.write_outputs(self.tmp / "saved" / "extraction_missing", env, met)
+        raw = json.loads(self.settings_path.read_text(encoding="utf-8"))
+        self.sections = [s for s in raw["sections"] if s["name"] != "Extraction"] + [
+            {"name": "Extraction", "component": "extraction",
+             "results": "saved/extraction_missing/results.json",
+             "metrics": "saved/extraction_missing/metrics.json"}]
+
+    def test_both_modes_render_without_the_empty_configuration(self):
+        for mode in ("private", "shareable"):
+            md = self.render(sections=self.sections, mode=mode)["REPORT.md"]
+            table = md.split("Recorded run configurations:", 1)[1].split("\n\n", 2)[1]
+            rows = [r for r in table.splitlines() if r.startswith("| Extraction |")]
+            self.assertTrue(rows, mode)
+            self.assertFalse([r for r in rows if "| None |" in r], mode)
+
+
 class TestCriticalFromLedger(unittest.TestCase):
     class Store:
         def __init__(self, versions):
