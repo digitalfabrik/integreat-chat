@@ -77,3 +77,18 @@ On RHEL/CentOS/Fedora the equivalents are: `libxcb mesa-libGL glib2`.
 ## Zammad
 
 For details about the Zammad configuration, read the [ZAMMAD_CONFIG.md](./ZAMMAD_CONFIG.md)
+
+# Bescheid-Check evaluation
+
+The offline evaluation of the Bescheid-Check (OCR, classification, extraction,
+end to end, review, comparisons, reports) lives in its own repository,
+bescheidcheck-evaluation. It imports the production code of an integreat-chat
+checkout unchanged and is not a dependency of this project. With it cloned
+next to this checkout (`../bescheidcheck-evaluation`, or
+`BCEVAL_EVALUATION_DIR=PATH`), its full command line runs on this checkout:
+
+```
+python tools/bceval.py --help
+```
+
+`tools/tests.py` checks the production names the evaluation relies on.
