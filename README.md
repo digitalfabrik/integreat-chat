@@ -77,3 +77,23 @@ On RHEL/CentOS/Fedora the equivalents are: `libxcb mesa-libGL glib2`.
 ## Zammad
 
 For details about the Zammad configuration, read the [ZAMMAD_CONFIG.md](./ZAMMAD_CONFIG.md)
+
+# Bescheid-Check evaluation
+
+The quality of the Bescheid-Check (OCR, classification, extraction, end to end)
+is measured against reference answers with a separate tool,
+bescheidcheck-evaluation. It is optional and not a dependency of this project.
+
+Its repository is currently private: ask its owner for access. Clone it next to
+this checkout (or set `BCEVAL_EVALUATION_DIR=PATH`) and set it up as described
+in section 2 of its user guide. Then, with that Python environment active, run
+from the root of this checkout:
+
+```
+python tools/bceval.py session --dataset ../bescheidcheck-evaluation/evaluation/fixtures/synthetic_v2 --mode extraction --name first-check --dry-run
+```
+
+This only plans a run on invented letters: no OCR, no model request, nothing
+saved. Real runs, modes, documents, models, configurations and reports are
+described in the
+[user guide](https://github.com/Dmitriy-code-hub/bescheidcheck-evaluation/blob/main/docs/USER_GUIDE.md).
