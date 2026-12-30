@@ -80,15 +80,20 @@ For details about the Zammad configuration, read the [ZAMMAD_CONFIG.md](./ZAMMAD
 
 # Bescheid-Check evaluation
 
-The offline evaluation of the Bescheid-Check (OCR, classification, extraction,
-end to end, review, comparisons, reports) lives in its own repository,
-bescheidcheck-evaluation. It imports the production code of an integreat-chat
-checkout unchanged and is not a dependency of this project. With it cloned
-next to this checkout (`../bescheidcheck-evaluation`, or
-`BCEVAL_EVALUATION_DIR=PATH`), its full command line runs on this checkout:
+The quality of the Bescheid-Check (OCR, classification, extraction, end to end)
+is measured against reference answers with a separate tool,
+bescheidcheck-evaluation. It is optional and not a dependency of this project.
+
+Its repository is currently private: ask its owner for access. Clone it next to
+this checkout (or set `BCEVAL_EVALUATION_DIR=PATH`) and set it up as described
+in section 2 of its user guide. Then, with that Python environment active, run
+from the root of this checkout:
 
 ```
-python tools/bceval.py --help
+python tools/bceval.py session --dataset ../bescheidcheck-evaluation/evaluation/fixtures/synthetic_v2 --mode extraction --name first-check --dry-run
 ```
 
-`tools/tests.py` checks the production names the evaluation relies on.
+This only plans a run on invented letters: no OCR, no model request, nothing
+saved. Real runs, modes, documents, models, configurations and reports are
+described in the
+[user guide](https://github.com/Dmitriy-code-hub/bescheidcheck-evaluation/blob/main/docs/USER_GUIDE.md).
